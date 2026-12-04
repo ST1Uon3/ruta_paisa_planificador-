@@ -1,6 +1,6 @@
 # SEMANA 4 — RUTAS PAISA
 
-# MINIRETO 1: MODELADO DE LA RED MEDIANTE UN ÁRBOL GENERAL
+# DÍA 1 - MINIRETO 1: MODELADO DE LA RED MEDIANTE UN ÁRBOL GENERAL
 
 ## 1. Objetivo
 
@@ -206,3 +206,108 @@ Finalmente, se identificó que una red de transporte real se representa mejor me
 - [x] Ejecutar y verificar las pruebas en el entorno local.
 - [x] Crear el repositorio público y conectarlo.
 - [x] Registrar los commits y subirlos a GitHub.
+
+# DÍA 1 - MINIRETO 2: ÁRBOL BINARIO DE BÚSQUEDA DE ESTACIONES
+
+## 1. Objetivo
+
+Implementar un árbol binario de búsqueda para indexar las estaciones de Ruta Paisa mediante sus códigos numéricos y permitir búsquedas eficientes.
+
+## 2. Dibujo del árbol antes de la implementación
+
+El árbol se construye insertando las estaciones en el orden indicado en el enunciado. Los códigos menores quedan a la izquierda y los mayores a la derecha.
+
+50 San Antonio
+├── 30 Caribe
+│   ├── 20 Bello
+│   │   ├── 10 Niquía
+│   │   └── 25 Acevedo
+│   │       └── 27 Andalucía
+│   │           └── 29 Santo Domingo
+│   └── 40 Hospital
+│       ├── 35 Universidad
+│       └── 45 Parque Berrío
+└── 70 Poblado
+    ├── 60 Exposiciones
+    │   ├── 52 Cisneros
+    │   │   └── 56 Estadio
+    │   │       ├── 54 Suramericana
+    │   │       └── 58 Floresta
+    │   │           └── 59 San Javier
+    │   └── 65 Industriales
+    └── 80 Itagüí
+        └── 90 La Estrella
+
+### 2.1. Observación del dibujo
+
+El árbol tiene como raíz el código 50, correspondiente a San Antonio.
+
+La estructura respeta la propiedad de orden:
+
+- Todos los códigos del subárbol izquierdo de un nodo son menores.
+- Todos los códigos del subárbol derecho son mayores.
+- No se admiten códigos duplicados.
+
+## 3. Profundidad de las estaciones
+
+La profundidad se cuenta desde la raíz, cuyo nivel es 0. El número de comparaciones para encontrar una estación es igual a su profundidad más uno.
+
+| Código | Estación | Profundidad | Comparaciones |
+|---:|---|---:|---:|
+| 50 | San Antonio | 0 | 1 |
+| 30 | Caribe | 1 | 2 |
+| 70 | Poblado | 1 | 2 |
+| 20 | Bello | 2 | 3 |
+| 40 | Hospital | 2 | 3 |
+| 60 | Exposiciones | 2 | 3 |
+| 80 | Itagüí | 2 | 3 |
+| 10 | Niquía | 3 | 4 |
+| 25 | Acevedo | 3 | 4 |
+| 35 | Universidad | 3 | 4 |
+| 45 | Parque Berrío | 3 | 4 |
+| 52 | Cisneros | 3 | 4 |
+| 65 | Industriales | 3 | 4 |
+| 90 | La Estrella | 3 | 4 |
+| 27 | Andalucía | 4 | 5 |
+| 54 | Suramericana | 4 | 5 |
+| 56 | Estadio | 5 | 6 |
+| 29 | Santo Domingo | 5 | 6 |
+| 58 | Floresta | 6 | 7 |
+| 59 | San Javier | 7 | 8 |
+
+**Nota:** la profundidad de San Javier es 6, por lo que su búsqueda requiere 7 comparaciones. El dibujo y la tabla deben reflejar la misma estructura.
+
+## 4. Estrategia para códigos repetidos
+
+Se decidió rechazar las inserciones con códigos duplicados.
+
+El árbol no admite dos estaciones con la misma clave, porque la búsqueda se realiza mediante el código numérico. Si se intenta insertar un código existente, el método `insertar` devuelve `false` y conserva el registro original.
+
+## 5. Estrategia de búsqueda
+
+La búsqueda comienza en la raíz y compara el código solicitado con el código del nodo actual:
+
+- Si son iguales, se encontró la estación.
+- Si el código buscado es menor, continúa por el hijo izquierdo.
+- Si es mayor, continúa por el hijo derecho.
+- Si llega a un nodo inexistente, la búsqueda termina sin resultado.
+
+Cada nodo visitado representa una comparación.
+
+## 6. Pruebas previstas
+
+| Búsqueda | Resultado esperado | Comparaciones |
+|---|---|---:|
+| 50 | San Antonio | 1 |
+| 59 | San Javier | 7 |
+| 10 | Niquía | 4 |
+| 35 | Universidad | 4 |
+| 33 | No existe (`null`) | 4 |
+
+## 7. Conclusiones
+
+El árbol binario de búsqueda permite organizar las estaciones por código y evitar recorrer secuencialmente todos los registros.
+
+La cantidad de comparaciones depende de la posición del nodo dentro del árbol. Una estación ubicada en la raíz se encuentra con una sola comparación, mientras que una estación más profunda requiere visitar más nodos.
+
+El orden de inserción influye directamente en la forma y profundidad del árbol, por lo que un árbol binario de búsqueda no siempre garantiza una búsqueda logarítmica si queda desbalanceado.

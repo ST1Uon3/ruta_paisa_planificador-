@@ -86,6 +86,58 @@ El desarrollo, la representación gráfica, las pruebas y el análisis conceptua
 - [x] Verificación local.
 - [x] Publicación en GitHub.
 
+## MiniReto 2 — Árbol binario de búsqueda
+
+Se implementó un árbol binario de búsqueda para indexar las estaciones de Ruta Paisa mediante sus códigos numéricos.
+
+### Características
+
+- Inserción de estaciones por código.
+- Búsqueda de estaciones mediante comparación de claves.
+- Rechazo de códigos duplicados.
+- Conteo de comparaciones realizadas.
+- Manejo de búsquedas sin resultado.
+
+### Archivo
+
+```text
+src/
+├── NodoArbol.js
+├── red.js
+└── ArbolBusqueda.js
+```
+
+### Ejecución
+
+```bash
+node src/ArbolBusqueda.js
+```
+
+### Complejidad
+
+| Operación | Caso promedio | Peor caso |
+|---|---|---|
+| Inserción | O(log n) | O(n) |
+| Búsqueda | O(log n) | O(n) |
+
+La complejidad depende de la altura del árbol. Si queda desbalanceado, puede comportarse como una lista enlazada.
+
+### Política de claves duplicadas
+
+No se permiten códigos repetidos. El método `insertar` devuelve `false` si la clave ya está registrada y conserva la estación original.
+
+### Pruebas realizadas
+
+| Código | Estación | Comparaciones |
+|---:|---|---:|
+| 50 | San Antonio | 1 |
+| 59 | San Javier | 7 |
+| 10 | Niquía | 4 |
+| 35 | Universidad | 4 |
+| 33 | No encontrada | 4 |
+
+Las búsquedas exitosas devuelven el código, el nombre de la estación y el número de comparaciones. Las búsquedas fallidas devuelven `null` y conservan su contador en `ultimaBusquedaComparaciones`.
+
 ---
 
 Proyecto académico — Algoritmia 2  
