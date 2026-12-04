@@ -1,0 +1,92 @@
+# Ruta Paisa — Planificador de Rutas
+
+Proyecto académico de Algoritmia 2 correspondiente a la Semana 4. Su propósito es modelar y analizar una red simplificada de transporte mediante estructuras de datos y algoritmos.
+
+## MiniReto 1 — Árbol general
+
+En este primer reto se representa la jerarquía de la red piloto de Ruta Paisa mediante un árbol general.
+
+La estructura contiene:
+
+- Una raíz: Red Ruta Paisa.
+- Tres líneas: A, B y K.
+- Veintidós apariciones de estaciones.
+- Tres servicios: bicicletas públicas, ascensor y parqueadero.
+
+## Tecnologías
+
+- Node.js
+- JavaScript
+- Git
+- GitHub
+
+## Estructura del proyecto
+
+```text
+ruta-paisa-planificador/
+├── src/
+│   ├── NodoArbol.js
+│   └── red.js
+├── bitacora.md
+└── README.md
+```
+
+## Ejecución
+
+Se requiere tener Node.js instalado.
+
+Desde la carpeta principal del proyecto, ejecutar:
+
+```bash
+node src/red.js
+```
+
+El programa imprime la jerarquía de la red y muestra los resultados de las funciones recursivas.
+
+## Funciones implementadas
+
+| Función | Descripción |
+|---|---|
+| `imprimirArbol` | Imprime el árbol con sangría por nivel |
+| `contarNodos` | Cuenta todos los nodos |
+| `contarHojas` | Cuenta los nodos sin hijos |
+| `altura` | Calcula la altura del árbol |
+
+## Resultados esperados
+
+| Indicador | Resultado |
+|---|---:|
+| Líneas | 3 |
+| Apariciones de estaciones | 22 |
+| Servicios | 3 |
+| Nodos totales | 29 |
+| Hojas | 23 |
+| Altura en aristas | 3 |
+| Niveles | 4 |
+
+## Decisión técnica: árbol general frente a grafo
+
+El árbol general permite representar la jerarquía de líneas, estaciones y servicios. Sin embargo, las estaciones San Antonio y Caribe aparecen en más de una línea.
+
+Como un nodo de árbol solo puede tener un padre, en este ejercicio se representan esas apariciones mediante nodos independientes.
+
+Para modelar una red de transporte con estaciones compartidas, transbordos y conexiones entre líneas, una estructura de grafo sería más apropiada.
+
+## Documentación
+
+El desarrollo, la representación gráfica, las pruebas y el análisis conceptual se encuentran en `bitacora.md`.
+
+## Estado del proyecto
+
+- [x] Estructura inicial del proyecto.
+- [x] Clase NodoArbol.
+- [x] Construcción del árbol general.
+- [x] Funciones recursivas.
+- [x] Documentación del MiniReto 1.
+- [x] Verificación local.
+- [x] Publicación en GitHub.
+
+---
+
+Proyecto académico — Algoritmia 2  
+Semana 4 — Ruta Paisa
