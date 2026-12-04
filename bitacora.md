@@ -1229,3 +1229,195 @@ Esta propiedad permitirá encontrar rutas con el menor número de paradas cuando
 - [x] Documentar la traza y la complejidad.
 - [x] Crear los commits individuales.
 - [x] Publicar los cambios en GitHub.
+
+# DÍA 2 — MINIRETO 7: BÚSQUEDA EN ANCHURA Y RUTA MÁS CORTA
+
+## 1. Objetivo
+
+Implementar el algoritmo de búsqueda en anchura (BFS) para encontrar rutas con el menor número de conexiones entre dos estaciones de la red Ruta Paisa.
+
+La funcionalidad responde a la necesidad principal del planificador: encontrar cómo llegar de una estación de origen a una estación de destino utilizando la menor cantidad de paradas posible.
+
+## 2. Implementación de BFS
+
+Se agregó el método `rutaMasCorta(origen, destino, cerradas)` a la clase `Grafo`.
+
+El algoritmo utiliza tres estructuras:
+
+- **Cola:** administra las estaciones pendientes de explorar en orden de llegada.
+- **Set de visitados:** evita explorar una estación más de una vez.
+- **Map de padres:** registra desde qué estación se descubrió cada estación.
+
+La cola se implementó mediante un arreglo y un índice de lectura, evitando el uso de `shift()`.
+
+### 2.1. Funcionamiento
+
+1. Se valida que el origen y el destino existan.
+2. Se verifica que ninguna de las dos estaciones esté cerrada.
+3. Se agrega el origen a la cola y al conjunto de visitados.
+4. Se extrae una estación de la cola.
+5. Se recorren sus vecinos.
+6. Se descartan las estaciones cerradas o visitadas.
+7. Se registra el padre de cada nueva estación descubierta.
+8. Cuando se encuentra el destino, se reconstruye la ruta utilizando el mapa de padres.
+9. Si la cola se agota sin encontrar el destino, se devuelve `null`.
+
+## 3. Reconstrucción del camino
+
+El mapa de padres almacena las relaciones de descubrimiento.
+
+Para la ruta Niquía → San Javier:
+
+| Estación descubierta | Padre |
+|---|---|
+| Bello (20) | Niquía (10) |
+| Caribe (30) | Bello (20) |
+| Universidad (35) | Caribe (30) |
+| Hospital (40) | Universidad (35) |
+| Estadio (56) | Hospital (40) |
+| Floresta (58) | Estadio (56) |
+| San Javier (59) | Floresta (58) |
+
+La reconstrucción comienza en San Javier y consulta sucesivamente sus padres hasta llegar a Niquía. Finalmente, se invierte el arreglo para obtener el recorrido en el orden correcto.
+
+## 4. Traza de BFS desde Niquía
+
+La siguiente tabla muestra la evolución de la cola durante la búsqueda de San Javier.
+
+| Nivel | Estaciones procesadas | Cola después del nivel |
+|---|---|---|
+| 0 | Niquía (10) | Bello (20) |
+| 1 | Bello (20) | Caribe (30) |
+| 2 | Caribe (30) | Acevedo (25), Universidad (35) |
+| 3 | Acevedo (25), Universidad (35) | Andalucía (27), Hospital (40) |
+| 4 | Andalucía (27), Hospital (40) | Santo Domingo (29), Parque Berrío (45), Estadio (56) |
+| 5 | Santo Domingo (29), Parque Berrío (45), Estadio (56) | San Antonio (50), Suramericana (54), Floresta (58) |
+| 6 | San Antonio (50), Suramericana (54), Floresta (58) | Cisneros (52), Exposiciones (60), San Javier (59) |
+
+En el nivel 6 se descubre San Javier desde Floresta. La búsqueda termina al encontrar el destino.
+
+## 5. Rutas calculadas con la red completa
+
+### 5.1. Niquía → San Javier
+
+**Ruta:**
+
+Niquía → Bello → Caribe → Universidad → Hospital → Estadio → Floresta → San Javier.
+
+- Conexiones: 7.
+- La ruta utiliza la línea T para conectar Hospital con Estadio.
+
+### 5.2. Santo Domingo → Poblado
+
+**Ruta:**
+
+Santo Domingo → Andalucía → Acevedo → Caribe → Universidad → Hospital → Estadio → Industriales → Poblado.
+
+- Conexiones: 8.
+- La línea T permite conectar Hospital con Estadio y continuar hacia Industriales.
+
+### 5.3. La Estrella → Floresta
+
+**Ruta:**
+
+La Estrella → Itagüí → Poblado → Industriales → Estadio → Floresta.
+
+- Conexiones: 5.
+
+## 6. Comparación entre DFS y BFS
+
+DFS y BFS tienen objetivos de exploración diferentes.
+
+- DFS profundiza por una rama antes de retroceder.
+- BFS explora primero las estaciones que están a menor distancia del origen.
+
+Con los vecinos explorados en orden ascendente, DFS puede descubrir el siguiente camino hacia San Javier:
+
+Niquía → Bello → Caribe → Universidad → Hospital → Parque Berrío → San Antonio → Cisneros → Suramericana → Estadio → Floresta → San Javier.
+
+Este camino tiene 11 conexiones.
+
+BFS encuentra:
+
+Niquía → Bello → Caribe → Universidad → Hospital → Estadio → Floresta → San Javier.
+
+Este camino tiene 7 conexiones.
+
+Por lo tanto, DFS encuentra un camino válido, pero no garantiza que sea el más corto. BFS sí garantiza el camino mínimo en un grafo sin pesos.
+
+## 7. Simulación del cierre de Estadio
+
+Se simula el cierre de Estadio mediante:
+
+`new Set([56])`.
+
+### 7.1. Santo Domingo → Poblado
+
+La ruta sigue disponible, pero cambia:
+
+Santo Domingo → Andalucía → Acevedo → Caribe → Universidad → Hospital → Parque Berrío → San Antonio → Exposiciones → Industriales → Poblado.
+
+- Conexiones con la red completa: 8.
+- Conexiones con Estadio cerrada: 10.
+
+Al no poder utilizar la conexión de la línea T, BFS encuentra una alternativa por la línea A.
+
+### 7.2. Niquía → San Javier
+
+La ruta deja de estar disponible.
+
+Estadio es el punto de conexión que permite alcanzar Floresta y San Javier desde el resto de la red. Al cerrarla, estas estaciones quedan separadas del componente principal.
+
+El algoritmo devuelve `null` porque no encuentra un camino entre Niquía y San Javier.
+
+## 8. Casos borde
+
+| Caso | Resultado |
+|---|---|
+| Origen igual al destino | Devuelve una ruta con una sola estación |
+| Estación inexistente | Devuelve `null` |
+| Destino inalcanzable | Devuelve `null` |
+| Origen cerrado | Devuelve `null` |
+| Destino cerrado | Devuelve `null` |
+
+Cuando el origen y el destino son iguales, el número de conexiones es cero, porque la ruta contiene una sola estación.
+
+## 9. Análisis de complejidad
+
+Para BFS:
+
+- **Tiempo:** O(V + E), donde V es el número de estaciones y E es el número de conexiones.
+- **Espacio auxiliar:** O(V), para la cola, el conjunto de visitados y el mapa de padres.
+
+Cada estación se visita como máximo una vez y cada conexión se examina como parte del recorrido de sus extremos.
+
+La reconstrucción del camino tiene un costo adicional O(V) en el peor caso.
+
+## 10. Conclusiones
+
+Se implementó BFS para encontrar rutas con el menor número de conexiones en la red Ruta Paisa.
+
+La cola permite explorar las estaciones por niveles, mientras que el mapa de padres permite reconstruir el camino completo.
+
+Las pruebas demuestran que la conexión de la línea T reduce el recorrido entre Niquía y San Javier, y que el cierre de Estadio obliga a buscar una ruta alternativa entre Santo Domingo y Poblado.
+
+También se comprobó que el cierre de Estadio hace imposible llegar desde Niquía hasta San Javier.
+
+BFS es adecuado para el requerimiento actual porque las conexiones se consideran de igual costo. Si en el futuro se incorporan tiempos o distancias diferentes, será necesario evaluar algoritmos de rutas con pesos, como Dijkstra.
+
+## 11. Relación con el siguiente MiniReto
+
+En el MiniReto 8 se integrarán el índice de estaciones y el grafo para construir el planificador de viajes, conectando las consultas de estaciones con el cálculo de rutas.
+
+## 12. Checklist
+
+- [x] Implementar BFS con una cola.
+- [x] Utilizar un conjunto de visitados.
+- [x] Registrar los padres de cada estación.
+- [x] Reconstruir la ruta desde el destino hasta el origen.
+- [x] Registrar la traza de BFS por niveles.
+- [x] Calcular las tres rutas solicitadas.
+- [x] Comparar BFS con DFS.
+- [x] Simular el cierre de Estadio.
+- [x] Manejar los casos borde.
+- [x] Analizar la complejidad del algoritmo.
