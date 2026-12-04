@@ -1,31 +1,26 @@
-
 class Grafo {
     constructor() {
-        // Cada código de estación apunta a un conjunto de vecinos.
+        // Cada estación tiene un conjunto de estaciones vecinas.
         this.listaAdyacencia = new Map();
     }
 
     agregarEstacion(codigo) {
-        if (!Number.isInteger(codigo)) {
-            throw new Error("El código de estación debe ser un entero.");
-        }
-
         if (!this.listaAdyacencia.has(codigo)) {
             this.listaAdyacencia.set(codigo, new Set());
         }
     }
 
-    conectar(a, b) {
-        if (a === b) {
-            throw new Error("Una estación no puede conectarse consigo misma.");
+    conectar(origen, destino) {
+        if (
+            !this.listaAdyacencia.has(origen) ||
+            !this.listaAdyacencia.has(destino)
+        ) {
+            throw new Error("No se puede conectar una estación inexistente.");
         }
 
-        this.agregarEstacion(a);
-        this.agregarEstacion(b);
-
-        // El grafo es no dirigido: se registra en ambos sentidos.
-        this.listaAdyacencia.get(a).add(b);
-        this.listaAdyacencia.get(b).add(a);
+        // El grafo es no dirigido: la conexión se registra en ambos sentidos.
+        this.listaAdyacencia.get(origen).add(destino);
+        this.listaAdyacencia.get(destino).add(origen);
     }
 
     vecinos(codigo) {
@@ -33,17 +28,11 @@ class Grafo {
             return [];
         }
 
-        return [...this.listaAdyacencia.get(codigo)].sort(
-            (a, b) => a - b
-        );
+        return [...this.listaAdyacencia.get(codigo)].sort((a, b) => a - b);
     }
 
     grado(codigo) {
-        if (!this.listaAdyacencia.has(codigo)) {
-            return 0;
-        }
-
-        return this.listaAdyacencia.get(codigo).size;
+        return this.vecinos(codigo).length;
     }
 
     cantidadEstaciones() {
@@ -60,64 +49,60 @@ class Grafo {
         return sumaGrados / 2;
     }
 
-    // DFS recursivo: explora primero una rama hasta donde sea posible.
     dfs(inicio, cerradas = new Set()) {
-        const estacionesCerradas = new Set(cerradas);
-        const visitados = new Set();
+        cerradas = new Set(cerradas);
 
         if (
             !this.listaAdyacencia.has(inicio) ||
-            estacionesCerradas.has(inicio)
+            cerradas.has(inicio)
         ) {
             return [];
         }
 
-        const recorrer = (actual) => {
+        const visitados = new Set();
+
+        const explorar = (actual) => {
             visitados.add(actual);
 
             for (const vecino of this.vecinos(actual)) {
-                if (
-                    !visitados.has(vecino) &&
-                    !estacionesCerradas.has(vecino)
-                ) {
-                    recorrer(vecino);
+                if (!visitados.has(vecino) && !cerradas.has(vecino)) {
+                    explorar(vecino);
                 }
             }
         };
 
-        recorrer(inicio);
+        explorar(inicio);
 
         return [...visitados];
     }
 
-    // DFS iterativo: utiliza un arreglo como pila explícita.
     dfsIterativo(inicio, cerradas = new Set()) {
-        const estacionesCerradas = new Set(cerradas);
-        const visitados = new Set();
+        cerradas = new Set(cerradas);
 
         if (
             !this.listaAdyacencia.has(inicio) ||
-            estacionesCerradas.has(inicio)
+            cerradas.has(inicio)
         ) {
             return [];
         }
 
+        const visitados = new Set();
         const pila = [inicio];
-        visitados.add(inicio);
 
         while (pila.length > 0) {
             const actual = pila.pop();
 
-            // Se invierte el orden para explorar los vecinos
-            // de menor a mayor, igual que en el DFS recursivo.
+            if (visitados.has(actual) || cerradas.has(actual)) {
+                continue;
+            }
+
+            visitados.add(actual);
+
+            // Se invierte el orden para conservar el recorrido ascendente.
             const vecinos = this.vecinos(actual).reverse();
 
             for (const vecino of vecinos) {
-                if (
-                    !visitados.has(vecino) &&
-                    !estacionesCerradas.has(vecino)
-                ) {
-                    visitados.add(vecino);
+                if (!visitados.has(vecino) && !cerradas.has(vecino)) {
                     pila.push(vecino);
                 }
             }
@@ -126,35 +111,98 @@ class Grafo {
         return [...visitados];
     }
 
-    // Obtiene todos los componentes conectados del grafo.
     componentes(cerradas = new Set()) {
-        const estacionesCerradas = new Set(cerradas);
+        cerradas = new Set(cerradas);
+
         const visitados = new Set();
-        const grupos = [];
+        const resultado = [];
 
         const codigos = [...this.listaAdyacencia.keys()].sort(
             (a, b) => a - b
         );
 
         for (const codigo of codigos) {
-            if (
-                estacionesCerradas.has(codigo) ||
-                visitados.has(codigo)
-            ) {
+            if (cerradas.has(codigo) || visitados.has(codigo)) {
                 continue;
             }
 
-            // Cada DFS genera un nuevo componente conectado.
-            const componente = this.dfs(codigo, estacionesCerradas);
+            const componente = this.dfs(codigo, cerradas);
 
-            componente.forEach((estacion) => {
+            for (const estacion of componente) {
                 visitados.add(estacion);
-            });
+            }
 
-            grupos.push(componente);
+            resultado.push(componente);
         }
 
-        return grupos;
+        return resultado;
+    }
+
+    rutaMasCorta(origen, destino, cerradas = new Set()) {
+        cerradas = new Set(cerradas);
+
+        // Validar que las estaciones existan.
+        if (
+            !this.listaAdyacencia.has(origen) ||
+            !this.listaAdyacencia.has(destino)
+        ) {
+            return null;
+        }
+
+        // Una estación cerrada no puede utilizarse como punto de partida
+        // ni como destino.
+        if (cerradas.has(origen) || cerradas.has(destino)) {
+            return null;
+        }
+
+        // Si el origen y el destino son iguales, la ruta tiene una estación.
+        if (origen === destino) {
+            return [origen];
+        }
+
+        const cola = [origen];
+        let inicioCola = 0;
+
+        const visitados = new Set([origen]);
+        const padres = new Map();
+
+        // BFS: primero se exploran las estaciones más cercanas al origen.
+        while (inicioCola < cola.length) {
+            const actual = cola[inicioCola];
+            inicioCola++;
+
+            for (const vecino of this.vecinos(actual)) {
+                if (cerradas.has(vecino) || visitados.has(vecino)) {
+                    continue;
+                }
+
+                visitados.add(vecino);
+                padres.set(vecino, actual);
+                cola.push(vecino);
+
+                // Al descubrir el destino ya conocemos su ruta mínima.
+                if (vecino === destino) {
+                    const ruta = [];
+                    let actualRuta = destino;
+
+                    // Reconstruir el camino desde el destino hasta el origen.
+                    while (actualRuta !== undefined) {
+                        ruta.push(actualRuta);
+
+                        if (actualRuta === origen) {
+                            break;
+                        }
+
+                        actualRuta = padres.get(actualRuta);
+                    }
+
+                    return ruta.reverse();
+                }
+            }
+        }
+
+        // La cola se agotó: no existe una ruta disponible.
+        return null;
     }
 }
 
