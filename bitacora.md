@@ -311,3 +311,202 @@ El árbol binario de búsqueda permite organizar las estaciones por código y ev
 La cantidad de comparaciones depende de la posición del nodo dentro del árbol. Una estación ubicada en la raíz se encuentra con una sola comparación, mientras que una estación más profunda requiere visitar más nodos.
 
 El orden de inserción influye directamente en la forma y profundidad del árbol, por lo que un árbol binario de búsqueda no siempre garantiza una búsqueda logarítmica si queda desbalanceado.
+
+# DÍA 1 - MINIRETO 3: RECORRIDOS DEL ÁRBOL BINARIO DE BÚSQUEDA
+
+## 1. Objetivo
+
+Implementar los recorridos inorden, preorden y postorden sobre el árbol binario de búsqueda de Ruta Paisa.
+
+Además, calcular la altura y la cantidad de hojas, reconstruir el árbol a partir del recorrido preorden y relacionar cada recorrido con una necesidad del planificador.
+
+## 2. Predicción de los recorridos
+
+Antes de ejecutar el programa se calcularon las secuencias a partir del árbol construido en el MiniReto 2.
+
+### 2.1. Inorden
+
+Orden de visita: izquierda, raíz, derecha.
+
+Secuencia esperada:
+
+```text
+10, 20, 25, 27, 29, 30, 35, 40, 45, 50,
+52, 54, 56, 58, 59, 60, 65, 70, 80, 90
+```
+
+### 2.2. Preorden
+
+Orden de visita: raíz, izquierda, derecha.
+
+Secuencia esperada:
+
+```text
+50, 30, 20, 10, 25, 27, 29, 40, 35, 45,
+70, 60, 52, 56, 54, 58, 59, 65, 80, 90
+```
+
+### 2.3. Postorden
+
+Orden de visita: izquierda, derecha, raíz.
+
+Secuencia esperada:
+
+```text
+10, 29, 27, 25, 20, 35, 45, 40, 30,
+54, 59, 58, 56, 52, 65, 60, 90, 80, 70, 50
+```
+
+## 3. Implementación de los recorridos
+
+Se agregaron tres métodos recursivos a la clase `ArbolBusqueda`.
+
+### Inorden
+
+Visita primero el subárbol izquierdo, después el nodo actual y finalmente el subárbol derecho.
+
+Su uso en Ruta Paisa es generar un listado de estaciones ordenado por código para los tableros informativos.
+
+### Preorden
+
+Visita primero el nodo actual, luego el subárbol izquierdo y finalmente el derecho.
+
+Su uso es exportar los códigos en un orden que permita reconstruir el árbol mediante inserciones sucesivas, conservando su forma original.
+
+### Postorden
+
+Visita primero el subárbol izquierdo, después el derecho y finalmente el nodo actual.
+
+Es adecuado para procesar o liberar una estructura porque los hijos se atienden antes que el padre. En JavaScript, la memoria se administra mediante el recolector de basura; el recorrido por sí solo no libera automáticamente los nodos.
+
+## 4. Reconstrucción del árbol
+
+Se utilizó el recorrido preorden para obtener los códigos y nombres de las estaciones.
+
+Después se creó un árbol nuevo y se insertaron los nodos en ese mismo orden.
+
+Para verificar el resultado se comparó recursivamente la estructura de ambos árboles, comprobando:
+
+- Que los códigos de cada posición coincidan.
+- Que los hijos izquierdos coincidan.
+- Que los hijos derechos coincidan.
+- Que las posiciones vacías también coincidan.
+
+Resultado esperado:
+
+```text
+¿El árbol reconstruido tiene la misma forma?: true
+```
+
+## 5. Conteo de nodos mediante postorden
+
+Se utilizó un callback para incrementar un contador cada vez que se visita un nodo.
+
+El recorrido procesó los 20 nodos del índice.
+
+Resultado:
+
+```text
+Nodos procesados en postorden: 20
+```
+
+## 6. Altura y cantidad de hojas
+
+### 6.1. Altura real
+
+La altura se mide en aristas y se calcula mediante la mayor altura de los subárboles izquierdo y derecho.
+
+El camino más largo es:
+
+```text
+50 → 70 → 60 → 52 → 56 → 58 → 59
+```
+
+Este camino tiene 6 aristas.
+
+Altura real: **6**.
+
+### 6.2. Cantidad de hojas
+
+Una hoja es un nodo que no tiene hijo izquierdo ni derecho.
+
+Las hojas identificadas son:
+
+```text
+10, 29, 35, 45, 54, 59, 65, 90
+```
+
+Cantidad de hojas: **8**.
+
+### 6.3. Altura mínima teórica
+
+Para un árbol binario con 20 nodos, la altura mínima en aristas se calcula mediante:
+
+\[
+h_{\min}=\lceil\log_2(n+1)\rceil-1
+\]
+
+Sustituyendo:
+
+\[
+h_{\min}=\lceil\log_2(21)\rceil-1=4
+\]
+
+Un árbol de altura 3 puede almacenar como máximo 15 nodos, por lo que no puede contener los 20 registros.
+
+Comparación:
+
+| Indicador | Resultado |
+|---|---:|
+| Nodos | 20 |
+| Altura real | 6 |
+| Altura mínima teórica | 4 |
+| Hojas | 8 |
+
+El árbol actual tiene dos aristas más de altura que el mínimo teórico.
+
+## 7. Resultados de las pruebas
+
+Comando:
+
+```bash
+node src/ArbolBusqueda.js
+```
+
+Resultados esperados:
+
+| Verificación | Resultado |
+|---|---|
+| Inorden ascendente | Correcto |
+| Preorden coincide con la predicción | Correcto |
+| Postorden coincide con la predicción | Correcto |
+| Total de nodos procesados | 20 |
+| Reconstrucción con la misma forma | Sí |
+| Altura real | 6 |
+| Altura mínima teórica | 4 |
+| Hojas | 8 |
+
+## 8. Conclusiones
+
+Los tres recorridos permiten procesar un mismo árbol de maneras diferentes.
+
+Inorden es apropiado para presentar las estaciones ordenadas por código. Preorden permite exportar la información y reconstruir el árbol conservando su estructura cuando se insertan los registros en ese orden. Postorden permite procesar los descendientes antes que sus padres, una propiedad útil para liberar estructuras jerárquicas.
+
+El cálculo de altura también permitió observar que el orden de inserción afecta el equilibrio del árbol y, por tanto, puede influir en la eficiencia de las operaciones de búsqueda.
+
+## 9. Verificación del MiniReto 3
+
+- [x] Implementar recorrido inorden recursivo.
+- [x] Implementar recorrido preorden recursivo.
+- [x] Implementar recorrido postorden recursivo.
+- [x] Registrar las secuencias esperadas.
+- [x] Obtener las 20 estaciones ordenadas por código.
+- [x] Exportar el árbol mediante preorden.
+- [x] Reconstruir y comparar la forma del árbol.
+- [x] Contar los nodos mediante postorden.
+- [x] Implementar cálculo recursivo de altura.
+- [x] Implementar conteo recursivo de hojas.
+- [x] Comparar altura real y mínima teórica.
+- [X] Ejecutar y verificar las pruebas en el entorno local.
+- [X] Registrar commits independientes.
+- [X] Publicar los cambios en GitHub.

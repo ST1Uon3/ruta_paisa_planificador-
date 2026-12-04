@@ -138,6 +138,47 @@ No se permiten códigos repetidos. El método `insertar` devuelve `false` si la 
 
 Las búsquedas exitosas devuelven el código, el nombre de la estación y el número de comparaciones. Las búsquedas fallidas devuelven `null` y conservan su contador en `ultimaBusquedaComparaciones`.
 
+## MiniReto 3 — Recorridos del árbol binario
+
+Se implementaron tres recorridos recursivos para procesar el índice de estaciones de Ruta Paisa.
+
+### Recorridos implementados
+
+| Recorrido | Orden | Aplicación |
+|---|---|---|
+| Inorden | Izquierda, raíz, derecha | Listado ordenado por código |
+| Preorden | Raíz, izquierda, derecha | Exportación y reconstrucción del árbol |
+| Postorden | Izquierda, derecha, raíz | Procesamiento de hijos antes que el padre |
+
+Los tres métodos reciben un callback que se ejecuta al visitar cada nodo.
+
+### Funciones adicionales
+
+- `altura()`: calcula la altura del árbol en aristas.
+- `contarHojas()`: cuenta los nodos sin hijos.
+- `representarForma(nodo)`: genera una representación estructural para comparar árboles.
+
+### Resultados
+
+| Indicador | Resultado |
+|---|---:|
+| Estaciones | 20 |
+| Altura real | 6 |
+| Altura mínima teórica | 4 |
+| Hojas | 8 |
+| Nodos procesados en postorden | 20 |
+| Reconstrucción con la misma forma | Sí |
+
+### Ejecución
+
+```bash
+node src/ArbolBusqueda.js
+```
+
+La reconstrucción utiliza el recorrido preorden y vuelve a insertar las estaciones en un árbol nuevo. Se compara recursivamente la estructura de ambos árboles, incluyendo sus posiciones vacías.
+
+
+
 ---
 
 Proyecto académico — Algoritmia 2  
