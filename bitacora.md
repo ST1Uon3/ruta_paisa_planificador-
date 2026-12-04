@@ -695,3 +695,286 @@ El siguiente paso será utilizar una estructura de grafo para modelar esas relac
 - [x] Crear el commit del MiniReto 4.
 - [x] Publicar los cambios en GitHub.
 - [x] Identificar la versión como `v0.1`.
+
+# DÍA 2 — MINIRETO 5: REPRESENTACIÓN DE LA RED MEDIANTE GRAFOS
+
+## 1. Objetivo
+
+Representar la red de transporte Ruta Paisa como un grafo no dirigido utilizando una lista de adyacencia implementada con `Map` y `Set`.
+
+El objetivo es modelar las conexiones directas entre estaciones de las líneas A, B, K y T, identificar estaciones de transbordo y analizar las propiedades básicas del grafo.
+
+## 2. Conceptos fundamentales
+
+### 2.1. Grafo
+
+Un grafo es una estructura de datos compuesta por vértices y aristas.
+
+- Vértices (V): representan las estaciones.
+- Aristas (E): representan las conexiones entre estaciones.
+
+En este proyecto se utiliza un grafo no dirigido porque las conexiones se registran en ambos sentidos.
+
+### 2.2. Lista de adyacencia
+
+Se utiliza un `Map` para asociar cada código de estación con un `Set` de estaciones vecinas.
+
+Esta estructura permite almacenar las conexiones directas y evita duplicados.
+
+### 2.3. Grado de un vértice
+
+El grado de una estación corresponde a la cantidad de conexiones directas que tiene.
+
+Las estaciones con grado mayor que 2 se consideran estaciones de transbordo para este ejercicio.
+
+## 3. Implementación
+
+Se creó el archivo `src/Grafo.js` con la clase `Grafo`.
+
+Métodos implementados:
+
+- `agregarEstacion(codigo)`: registra un vértice.
+- `conectar(a, b)`: crea una conexión en ambos sentidos.
+- `vecinos(codigo)`: devuelve los vecinos de una estación.
+- `grado(codigo)`: calcula la cantidad de conexiones directas.
+- `cantidadEstaciones()`: devuelve el total de vértices.
+- `cantidadConexiones()`: calcula el total de aristas sin duplicarlas.
+
+También se creó `src/red.js` para construir el grafo a partir de las cuatro líneas de transporte.
+
+Los nombres de las estaciones se obtienen reutilizando el arreglo `estaciones` exportado por `ArbolBusqueda.js`, implementado en el Día 1.
+
+## 4. Líneas de transporte
+
+### Línea A
+
+Niquía (10) → Bello (20) → Caribe (30) → Universidad (35) → Hospital (40) → Parque Berrío (45) → San Antonio (50) → Exposiciones (60) → Industriales (65) → Poblado (70) → Itagüí (80) → La Estrella (90).
+
+### Línea B
+
+San Antonio (50) → Cisneros (52) → Suramericana (54) → Estadio (56) → Floresta (58) → San Javier (59).
+
+### Línea K
+
+Caribe (30) → Acevedo (25) → Andalucía (27) → Santo Domingo (29).
+
+### Línea T
+
+Hospital (40) → Estadio (56) → Industriales (65).
+
+Cada par de estaciones consecutivas produce una conexión no dirigida.
+
+## 5. Dibujo de la red
+
+```text
+LÍNEA A
+
+10 — 20 — 30 — 35 — 40 — 45 — 50 — 60 — 65 — 70 — 80 — 90
+          |           |           |           |
+          25          56          52          56
+          |           |           |
+          27          54          58
+          |                       |
+          29                      59
+
+LÍNEA K
+
+30 — 25 — 27 — 29
+
+LÍNEA B
+
+50 — 52 — 54 — 56 — 58 — 59
+
+LÍNEA T
+
+40 — 56 — 65
+```
+
+El dibujo representa las conexiones entre líneas y permite identificar las estaciones compartidas. La lista de adyacencia obtenida por el programa constituye la representación exacta de las relaciones del grafo.
+
+## 6. Lista de adyacencia
+
+| Código | Estación | Vecinos | Grado |
+|---:|---|---|---:|
+| 10 | Niquía | 20 | 1 |
+| 20 | Bello | 10, 30 | 2 |
+| 25 | Acevedo | 30, 27 | 2 |
+| 27 | Andalucía | 25, 29 | 2 |
+| 29 | Santo Domingo | 27 | 1 |
+| 30 | Caribe | 20, 25, 35 | 3 |
+| 35 | Universidad | 30, 40 | 2 |
+| 40 | Hospital | 35, 45, 56 | 3 |
+| 45 | Parque Berrío | 40, 50 | 2 |
+| 50 | San Antonio | 45, 52, 60 | 3 |
+| 52 | Cisneros | 50, 54 | 2 |
+| 54 | Suramericana | 52, 56 | 2 |
+| 56 | Estadio | 40, 54, 58 | 3 |
+| 58 | Floresta | 56, 59 | 2 |
+| 59 | San Javier | 58 | 1 |
+| 60 | Exposiciones | 50, 65 | 2 |
+| 65 | Industriales | 56, 60, 70 | 3 |
+| 70 | Poblado | 65, 80 | 2 |
+| 80 | Itagüí | 70, 90 | 2 |
+| 90 | La Estrella | 80 | 1 |
+
+**Nota:** el programa también registra los vecinos en orden ascendente por código para facilitar su lectura. El orden de la tabla puede diferir del orden de inserción original sin modificar las conexiones.
+
+## 7. Estaciones de transbordo
+
+Se consideran estaciones de transbordo aquellas cuyo grado es mayor que 2.
+
+| Estación | Código | Grado |
+|---|---:|---:|
+| Caribe | 30 | 3 |
+| Hospital | 40 | 3 |
+| San Antonio | 50 | 3 |
+| Estadio | 56 | 3 |
+| Industriales | 65 | 3 |
+
+Se identificaron cinco estaciones de transbordo.
+
+Estas estaciones tienen conexiones adicionales porque participan en más de una línea de transporte.
+
+## 8. Propiedades del grafo
+
+### 8.1. Cantidad de vértices
+
+La red contiene 20 estaciones únicas.
+
+### 8.2. Cantidad de aristas
+
+La red contiene 21 conexiones no dirigidas.
+
+### 8.3. Relación entre vértices y aristas
+
+En un grafo no dirigido, la suma de los grados de todos los vértices equivale al doble de la cantidad de aristas.
+
+\[
+\sum_{v \in V} grado(v) = 2E
+\]
+
+Para esta red:
+
+\[
+42 = 2(21)
+\]
+
+Por lo tanto:
+
+\[
+E = \frac{42}{2} = 21
+\]
+
+El resultado coincide con las conexiones registradas por el programa.
+
+## 9. Comparación entre lista y matriz de adyacencia
+
+### 9.1. Lista de adyacencia
+
+Cada estación almacena únicamente sus vecinos.
+
+Complejidad espacial:
+
+\[
+O(V + E)
+\]
+
+Consultar los vecinos de un vértice requiere recorrer únicamente sus conexiones:
+
+\[
+O(grado(v))
+\]
+
+### 9.2. Matriz de adyacencia
+
+Representa las conexiones mediante una matriz cuadrada de V por V.
+
+Para 20 estaciones se necesitan:
+
+\[
+20 \times 20 = 400
+\]
+
+posiciones.
+
+Complejidad espacial:
+
+\[
+O(V^2)
+\]
+
+Consultar todos los posibles vecinos requiere revisar una fila completa:
+
+\[
+O(V)
+\]
+
+### 9.3. Justificación de la elección
+
+Se eligió la lista de adyacencia porque la red tiene 20 estaciones y solamente 21 conexiones.
+
+La lista almacena 42 referencias de vecinos, mientras que una matriz completa requiere 400 posiciones.
+
+La lista es más conveniente para esta red porque permite consultar directamente las conexiones existentes sin almacenar todas las posibles parejas de estaciones.
+
+## 10. Estaciones compartidas: árbol frente a grafo
+
+En el Día 1 se detectó que una estación como San Antonio aparecía en más de una línea.
+
+Al representarla mediante un árbol, era necesario crear apariciones independientes de la estación dentro de las diferentes ramas.
+
+Esto no permitía expresar naturalmente que ambas líneas compartían una misma estación.
+
+El grafo soluciona esta limitación porque cada estación se registra una sola vez como vértice. Sus conexiones se representan mediante aristas que pueden pertenecer a distintas líneas.
+
+Por ejemplo, San Antonio (50) tiene tres vecinos:
+
+- Parque Berrío (45).
+- Cisneros (52).
+- Exposiciones (60).
+
+Así se representa su relación con las líneas A y B mediante un único vértice.
+
+## 11. Pruebas realizadas
+
+| Prueba | Resultado esperado |
+|---|---|
+| Cantidad de estaciones | 20 |
+| Cantidad de conexiones | 21 |
+| Conexión en ambos sentidos | Correcta |
+| Prevención de vecinos duplicados | Correcta mediante Set |
+| Grado de Caribe | 3 |
+| Grado de Hospital | 3 |
+| Grado de San Antonio | 3 |
+| Grado de Estadio | 3 |
+| Grado de Industriales | 3 |
+| Cantidad de transbordos | 5 |
+| Suma de grados | 42 |
+| Suma de grados / 2 | 21 |
+
+## 12. Conclusiones
+
+1. Un grafo permite representar conexiones entre estaciones que comparten diferentes líneas.
+2. La lista de adyacencia con `Map` y `Set` permite almacenar eficientemente las conexiones.
+3. El grafo no dirigido representa cada conexión en ambos sentidos.
+4. El grado permite identificar estaciones con múltiples conexiones.
+5. La relación entre la suma de grados y el número de aristas permite comprobar la consistencia de la estructura.
+6. La lista de adyacencia resulta adecuada para la red porque existen pocas conexiones en comparación con todas las posibles.
+
+## 13. Conexión con el siguiente reto
+
+En el MiniReto 6 se explorará el grafo mediante búsqueda en profundidad.
+
+Esta exploración permitirá analizar qué sucede cuando se cierra una estación y cómo afecta la conectividad de la red.
+
+## 14. Control de versiones y entrega
+
+- [x] Conservar la demostración del árbol general.
+- [x] Implementar la clase `Grafo`.
+- [x] Construir la red de las líneas A, B, K y T.
+- [x] Comprobar las 20 estaciones y 21 conexiones.
+- [x] Identificar las cinco estaciones de transbordo.
+- [x] Verificar la lista de adyacencia.
+- [x] Documentar la comparación entre lista y matriz.
+- [x] Crear los commits individuales.
+- [x] Publicar los cambios en GitHub.
