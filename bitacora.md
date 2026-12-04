@@ -510,3 +510,188 @@ El cálculo de altura también permitió observar que el orden de inserción afe
 - [X] Ejecutar y verificar las pruebas en el entorno local.
 - [X] Registrar commits independientes.
 - [X] Publicar los cambios en GitHub.
+
+# DÍA 1 — MINIRETO 4: CONSULTAS AVANZADAS Y ÁRBOL DEGENERADO
+
+## 1. Objetivo
+
+Ampliar el índice de estaciones de Ruta Paisa mediante consultas de mínimo, máximo y rango sobre el árbol binario de búsqueda. También analizar cómo el orden de inserción afecta el rendimiento del árbol.
+
+## 2. Implementación de consultas
+
+Se implementaron tres operaciones nuevas en la clase `ArbolBusqueda`:
+
+### 2.1. Consulta de mínimo
+
+El método `minimo()` encuentra la estación con el menor código siguiendo únicamente las referencias izquierdas del árbol.
+
+**Resultado:** Niquía, código 10.
+
+### 2.2. Consulta de máximo
+
+El método `maximo()` encuentra la estación con el mayor código siguiendo únicamente las referencias derechas del árbol.
+
+**Resultado:** La Estrella, código 90.
+
+### 2.3. Consulta por rango
+
+El método `rango(desde, hasta)` devuelve las estaciones cuyos códigos están dentro del intervalo solicitado.
+
+Se implementó una estrategia de poda que evita visitar ramas que no pueden contener resultados.
+
+**Consulta realizada:** `rango(10, 30)`.
+
+**Resultado:**
+
+| Código | Estación |
+|---:|---|
+| 10 | Niquía |
+| 20 | Bello |
+| 25 | Acevedo |
+| 27 | Andalucía |
+| 29 | Santo Domingo |
+| 30 | Caribe |
+
+Los resultados se obtienen en orden ascendente gracias al recorrido en inorden.
+
+## 3. Reporte del índice
+
+Se creó el archivo `src/indice.js`, encargado de construir el índice y presentar un reporte de consultas.
+
+El reporte incluye:
+
+- Búsquedas por código.
+- Primera estación.
+- Última estación.
+- Estaciones de la zona norte.
+- Listado completo ordenado.
+- Altura y cantidad de hojas.
+- Comparación del rendimiento de un árbol degenerado.
+
+## 4. Análisis del orden de inserción
+
+Se construyó un segundo árbol insertando las 20 estaciones en orden ascendente de código.
+
+### 4.1. Representación del árbol degenerado
+
+```text
+10 Niquía
+   \
+   20 Bello
+      \
+      25 Acevedo
+         \
+         27 Andalucía
+            \
+            29 Santo Domingo
+               \
+               30 Caribe
+                  \
+                  35 Universidad
+                     \
+                     40 Hospital
+                        \
+                        45 Parque Berrío
+                           \
+                           50 San Antonio
+                              \
+                              52 Cisneros
+                                 \
+                                 54 Suramericana
+                                    \
+                                    56 Estadio
+                                       \
+                                       58 Floresta
+                                          \
+                                          59 San Javier
+                                             \
+                                             60 Exposiciones
+                                                \
+                                                65 Industriales
+                                                   \
+                                                   70 Poblado
+                                                      \
+                                                      80 Itagüí
+                                                         \
+                                                         90 La Estrella
+```
+
+### 4.2. ¿Por qué se degeneró el árbol?
+
+Un árbol binario de búsqueda ubica los valores menores a la izquierda y los mayores a la derecha.
+
+Al insertar los códigos en orden ascendente, cada nuevo código resulta mayor que el nodo anterior. Por esa razón, todos los nodos nuevos se agregan como hijos derechos.
+
+El árbol pierde su distribución en dos ramas y se convierte en una estructura lineal parecida a una lista enlazada.
+
+### 4.3. Complejidad
+
+En un árbol equilibrado, la altura es aproximadamente logarítmica, por lo que las operaciones de búsqueda e inserción pueden realizarse en O(log n).
+
+En un árbol degenerado, la altura puede alcanzar n - 1 aristas. En ese caso, una búsqueda puede necesitar recorrer todos los nodos, por lo que su complejidad es O(n).
+
+Esto demuestra que el orden de inserción influye directamente en el rendimiento de un ABB que no implementa mecanismos de balanceo.
+
+### 4.4. Resultados del árbol degenerado
+
+| Característica | Resultado |
+|---|---:|
+| Estaciones insertadas | 20 |
+| Altura en aristas | 19 |
+| Niveles | 20 |
+| Búsqueda de San Javier (59) | 15 comparaciones |
+| Búsqueda de La Estrella (90) | 20 comparaciones |
+
+La búsqueda de La Estrella requiere comparar los 20 nodos, porque es el último elemento de la cadena.
+
+## 5. Comparación de estructuras
+
+| Característica | Árbol original | Árbol degenerado |
+|---|---:|---:|
+| Cantidad de nodos | 20 | 20 |
+| Altura en aristas | 6 | 19 |
+| Niveles | 7 | 20 |
+| Forma | Dos ramas | Cadena hacia la derecha |
+
+El árbol original tiene una distribución más favorable para las consultas. El árbol degenerado evidencia el peor caso de un ABB sin balanceo automático.
+
+## 6. Pruebas realizadas
+
+| Prueba | Resultado esperado |
+|---|---|
+| `minimo()` | Niquía (10) |
+| `maximo()` | La Estrella (90) |
+| `rango(10, 30)` | Seis estaciones ordenadas |
+| Listado completo | 20 estaciones en orden ascendente |
+| Altura del árbol original | 6 aristas |
+| Altura del árbol ascendente | 19 aristas |
+| Niveles del árbol ascendente | 20 |
+| Búsqueda de San Javier en árbol ascendente | 15 comparaciones |
+| Búsqueda de La Estrella en árbol ascendente | 20 comparaciones |
+
+## 7. Conclusiones
+
+1. Las consultas de mínimo y máximo aprovechan las propiedades de orden del ABB y no necesitan recorrer todos sus nodos.
+2. La consulta por rango utiliza poda para descartar ramas que no pueden contener estaciones dentro del intervalo.
+3. El orden de inserción puede afectar considerablemente el rendimiento de un árbol binario de búsqueda.
+4. Insertar datos ordenados en un ABB sin balanceo puede convertirlo en una estructura lineal.
+5. Un árbol equilibrado ofrece una búsqueda de complejidad O(log n), mientras que uno degenerado puede requerir O(n).
+
+## 8. Conexión con el siguiente reto
+
+En el MiniReto 5 se comenzará a representar las conexiones entre estaciones mediante un grafo.
+
+El árbol binario de búsqueda permite organizar y consultar estaciones por código, pero no representa naturalmente las conexiones entre diferentes líneas ni las múltiples rutas que pueden existir entre estaciones.
+
+El siguiente paso será utilizar una estructura de grafo para modelar esas relaciones.
+
+## 9. Control de versiones y entrega
+
+- [x] Implementar consultas de mínimo, máximo y rango.
+- [x] Crear el reporte `src/indice.js`.
+- [x] Ejecutar y verificar el reporte.
+- [x] Documentar el árbol degenerado.
+- [x] Actualizar el README.
+- [x] Crear el commit del MiniReto 4.
+- [x] Publicar los cambios en GitHub.
+- [x] Identificar la versión como `v0.1`.

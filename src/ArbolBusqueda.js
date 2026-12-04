@@ -14,9 +14,10 @@ class ArbolBusqueda {
         this.ultimaBusquedaComparaciones = 0;
     }
 
+    // Inserta una estación respetando las reglas del ABB.
     insertar(codigo, estacion) {
         if (!Number.isInteger(codigo)) {
-            throw new TypeError("El código debe ser un número entero.");
+            throw new Error("El código debe ser un número entero.");
         }
 
         const nuevoNodo = new NodoBinario(codigo, estacion);
@@ -30,6 +31,7 @@ class ArbolBusqueda {
 
         while (actual !== null) {
             if (codigo === actual.codigo) {
+                console.log(`Inserción rechazada: el código ${codigo} ya existe.`);
                 return false;
             }
 
@@ -49,90 +51,93 @@ class ArbolBusqueda {
                 actual = actual.derecho;
             }
         }
+
+        return false;
     }
 
+    // Busca una estación y cuenta los nodos comparados.
     buscar(codigo) {
-        this.ultimaBusquedaComparaciones = 0;
-
         let actual = this.raiz;
+        let comparaciones = 0;
 
         while (actual !== null) {
-            this.ultimaBusquedaComparaciones++;
+            comparaciones++;
 
             if (codigo === actual.codigo) {
+                this.ultimaBusquedaComparaciones = comparaciones;
+
                 return {
                     codigo: actual.codigo,
                     estacion: actual.estacion,
-                    comparaciones: this.ultimaBusquedaComparaciones
+                    comparaciones
                 };
             }
 
-            if (codigo < actual.codigo) {
-                actual = actual.izquierdo;
-            } else {
-                actual = actual.derecho;
-            }
+            actual = codigo < actual.codigo
+                ? actual.izquierdo
+                : actual.derecho;
         }
 
+        this.ultimaBusquedaComparaciones = comparaciones;
         return null;
     }
 
-    // Recorrido: izquierda, raíz, derecha.
+    // Recorre el subárbol izquierdo, la raíz y el derecho.
     inorden(callback) {
-        function recorrer(nodo) {
+        const recorrer = (nodo) => {
             if (nodo === null) return;
 
             recorrer(nodo.izquierdo);
             callback(nodo);
             recorrer(nodo.derecho);
-        }
+        };
 
         recorrer(this.raiz);
     }
 
-    // Recorrido: raíz, izquierda, derecha.
+    // Visita primero la raíz, luego el subárbol izquierdo y el derecho.
     preorden(callback) {
-        function recorrer(nodo) {
+        const recorrer = (nodo) => {
             if (nodo === null) return;
 
             callback(nodo);
             recorrer(nodo.izquierdo);
             recorrer(nodo.derecho);
-        }
+        };
 
         recorrer(this.raiz);
     }
 
-    // Recorrido: izquierda, derecha, raíz.
+    // Visita los hijos antes que la raíz.
     postorden(callback) {
-        function recorrer(nodo) {
+        const recorrer = (nodo) => {
             if (nodo === null) return;
 
             recorrer(nodo.izquierdo);
             recorrer(nodo.derecho);
             callback(nodo);
-        }
+        };
 
         recorrer(this.raiz);
     }
 
-    // Calcula la altura en aristas. Una hoja tiene altura 0.
+    // Calcula la altura del árbol en aristas.
     altura() {
-        function calcular(nodo) {
+        const calcular = (nodo) => {
             if (nodo === null) return -1;
 
-            const alturaIzquierda = calcular(nodo.izquierdo);
-            const alturaDerecha = calcular(nodo.derecho);
-
-            return 1 + Math.max(alturaIzquierda, alturaDerecha);
-        }
+            return 1 + Math.max(
+                calcular(nodo.izquierdo),
+                calcular(nodo.derecho)
+            );
+        };
 
         return calcular(this.raiz);
     }
 
     // Cuenta los nodos que no tienen hijos.
     contarHojas() {
-        function contar(nodo) {
+        const contar = (nodo) => {
             if (nodo === null) return 0;
 
             if (nodo.izquierdo === null && nodo.derecho === null) {
@@ -140,54 +145,98 @@ class ArbolBusqueda {
             }
 
             return contar(nodo.izquierdo) + contar(nodo.derecho);
-        }
+        };
 
         return contar(this.raiz);
     }
+
+    // Encuentra el nodo con el menor código.
+    // Solo necesita seguir las referencias izquierdas.
+    minimo() {
+        if (this.raiz === null) return null;
+
+        let actual = this.raiz;
+
+        while (actual.izquierdo !== null) {
+            actual = actual.izquierdo;
+        }
+
+        return actual;
+    }
+
+    // Encuentra el nodo con el mayor código.
+    // Solo necesita seguir las referencias derechas.
+    maximo() {
+        if (this.raiz === null) return null;
+
+        let actual = this.raiz;
+
+        while (actual.derecho !== null) {
+            actual = actual.derecho;
+        }
+
+        return actual;
+    }
+
+    // Devuelve las estaciones dentro del intervalo, en orden.
+    // La poda evita recorrer ramas que no pueden contener resultados.
+    rango(desde, hasta) {
+        if (!Number.isInteger(desde) || !Number.isInteger(hasta)) {
+            throw new Error("Los límites del rango deben ser enteros.");
+        }
+
+        const resultados = [];
+
+        if (desde > hasta) return resultados;
+
+        const recorrer = (nodo) => {
+            if (nodo === null) return;
+
+            // Solo explora la izquierda si podría haber códigos suficientes.
+            if (nodo.codigo > desde) {
+                recorrer(nodo.izquierdo);
+            }
+
+            if (nodo.codigo >= desde && nodo.codigo <= hasta) {
+                resultados.push(nodo);
+            }
+
+            // Solo explora la derecha si podría haber códigos suficientes.
+            if (nodo.codigo < hasta) {
+                recorrer(nodo.derecho);
+            }
+        };
+
+        recorrer(this.raiz);
+        return resultados;
+    }
 }
 
-// Las 20 estaciones en el orden original de inserción.
+// Estaciones del índice Ruta Paisa.
 const estaciones = [
-    [50, "San Antonio"],
-    [30, "Caribe"],
-    [70, "Poblado"],
-    [20, "Bello"],
-    [40, "Hospital"],
-    [60, "Exposiciones"],
-    [80, "Itagüí"],
-    [10, "Niquía"],
-    [25, "Acevedo"],
-    [35, "Universidad"],
-    [45, "Parque Berrío"],
-    [52, "Cisneros"],
-    [56, "Estadio"],
-    [65, "Industriales"],
-    [90, "La Estrella"],
-    [27, "Andalucía"],
-    [29, "Santo Domingo"],
-    [54, "Suramericana"],
-    [58, "Floresta"],
-    [59, "San Javier"]
+    { codigo: 50, estacion: "San Antonio" },
+    { codigo: 30, estacion: "Caribe" },
+    { codigo: 70, estacion: "Poblado" },
+    { codigo: 20, estacion: "Bello" },
+    { codigo: 40, estacion: "Hospital" },
+    { codigo: 60, estacion: "Exposiciones" },
+    { codigo: 80, estacion: "Itagüí" },
+    { codigo: 10, estacion: "Niquía" },
+    { codigo: 25, estacion: "Acevedo" },
+    { codigo: 35, estacion: "Universidad" },
+    { codigo: 45, estacion: "Parque Berrío" },
+    { codigo: 52, estacion: "Cisneros" },
+    { codigo: 56, estacion: "Estadio" },
+    { codigo: 65, estacion: "Industriales" },
+    { codigo: 90, estacion: "La Estrella" },
+    { codigo: 27, estacion: "Andalucía" },
+    { codigo: 29, estacion: "Santo Domingo" },
+    { codigo: 54, estacion: "Suramericana" },
+    { codigo: 58, estacion: "Floresta" },
+    { codigo: 59, estacion: "San Javier" }
 ];
 
-const arbol = new ArbolBusqueda();
-
-estaciones.forEach(([codigo, nombre]) => {
-    arbol.insertar(codigo, nombre);
-});
-
-// Recopila los códigos obtenidos en cada recorrido.
-function obtenerSecuencia(arbol, tipo) {
-    const secuencia = [];
-
-    arbol[tipo](nodo => {
-        secuencia.push(nodo.codigo);
-    });
-
-    return secuencia;
-}
-
-// Representación estructural para comparar dos árboles.
+// Representa recursivamente la estructura del árbol.
 function representarForma(nodo) {
     if (nodo === null) return null;
 
@@ -197,60 +246,6 @@ function representarForma(nodo) {
         derecho: representarForma(nodo.derecho)
     };
 }
-
-// Prueba los tres recorridos.
-console.log("===== RECORRIDOS DEL ÁRBOL =====");
-
-const secuenciaInorden = obtenerSecuencia(arbol, "inorden");
-const secuenciaPreorden = obtenerSecuencia(arbol, "preorden");
-const secuenciaPostorden = obtenerSecuencia(arbol, "postorden");
-
-console.log("Inorden:", secuenciaInorden.join(", "));
-console.log("Preorden:", secuenciaPreorden.join(", "));
-console.log("Postorden:", secuenciaPostorden.join(", "));
-
-// Comprueba que inorden está ordenado.
-const ordenado = secuenciaInorden.every((codigo, indice, arreglo) => {
-    return indice === 0 || arreglo[indice - 1] < codigo;
-});
-
-console.log("\n===== LISTADO ORDENADO =====");
-console.log(`¿Está ordenado de menor a mayor?: ${ordenado}`);
-
-// Reconstruye el árbol insertando los códigos en orden preorden.
-const arbolReconstruido = new ArbolBusqueda();
-
-arbol.preorden(nodo => {
-    arbolReconstruido.insertar(nodo.codigo, nodo.estacion);
-});
-
-// Compara la estructura de ambos árboles.
-const mismaForma =
-    JSON.stringify(representarForma(arbol.raiz)) ===
-    JSON.stringify(representarForma(arbolReconstruido.raiz));
-
-console.log("\n===== RECONSTRUCCIÓN DEL ÍNDICE =====");
-console.log("¿El árbol reconstruido tiene la misma forma?:", mismaForma);
-
-// Utiliza postorden para contar todos los nodos.
-let totalNodos = 0;
-
-arbol.postorden(() => {
-    totalNodos++;
-});
-
-console.log("\n===== POSTORDEN Y CONTEO =====");
-console.log(`Nodos procesados en postorden: ${totalNodos}`);
-
-// Altura y hojas.
-const alturaReal = arbol.altura();
-const cantidadHojas = arbol.contarHojas();
-const alturaMinima = Math.ceil(Math.log2(estaciones.length + 1)) - 1;
-
-console.log("\n===== ALTURA Y HOJAS =====");
-console.log(`Altura real en aristas: ${alturaReal}`);
-console.log(`Altura mínima posible para 20 nodos: ${alturaMinima}`);
-console.log(`Cantidad de hojas: ${cantidadHojas}`);
 
 module.exports = {
     NodoBinario,

@@ -177,7 +177,125 @@ node src/ArbolBusqueda.js
 
 La reconstrucción utiliza el recorrido preorden y vuelve a insertar las estaciones en un árbol nuevo. Se compara recursivamente la estructura de ambos árboles, incluyendo sus posiciones vacías.
 
+## Planificador Ruta Paisa v0.1
 
+### Descripción del proyecto
+
+Planificador Ruta Paisa es un proyecto académico desarrollado en JavaScript para aplicar estructuras de datos y algoritmos en la organización de una red simplificada de transporte.
+
+El proyecto utiliza árboles generales y árboles binarios de búsqueda para representar y consultar estaciones del sistema.
+
+En esta versión se amplía el índice de estaciones con consultas por código, mínimo, máximo y rangos, además de un análisis del efecto del orden de inserción sobre el rendimiento de un árbol binario de búsqueda.
+
+### Tecnologías utilizadas
+
+- JavaScript.
+- Node.js.
+- Git y GitHub.
+- Estructuras de datos: árboles generales y árboles binarios de búsqueda.
+
+### Estructura del proyecto
+
+```text
+ruta_paisa_planificador/
+├── src/
+│   ├── NodoArbol.js
+│   ├── red.js
+│   ├── ArbolBusqueda.js
+│   └── indice.js
+├── bitacora.md
+└── README.md
+```
+
+### Instalación y ejecución
+
+Se necesita tener Node.js instalado.
+
+Clonar el repositorio:
+
+```bash
+git clone https://github.com/ST1Uon3/ruta_paisa_planificador-
+```
+
+Entrar al directorio:
+
+```bash
+cd ruta_paisa_planificador
+```
+
+Ejecutar la representación de la red:
+
+```bash
+node src/red.js
+```
+
+Ejecutar el índice de estaciones y sus consultas:
+
+```bash
+node src/indice.js
+```
+
+### Consultas soportadas por el índice
+
+La clase `ArbolBusqueda` ofrece las siguientes operaciones:
+
+| Método | Descripción |
+|---|---|
+| `insertar(codigo, estacion)` | Agrega una estación al árbol. |
+| `buscar(codigo)` | Busca una estación y registra las comparaciones. |
+| `minimo()` | Devuelve el nodo con el menor código. |
+| `maximo()` | Devuelve el nodo con el mayor código. |
+| `rango(desde, hasta)` | Devuelve las estaciones comprendidas en un intervalo. |
+| `inorden(callback)` | Recorre las estaciones en orden ascendente. |
+| `preorden(callback)` | Recorre primero la raíz y después sus subárboles. |
+| `postorden(callback)` | Recorre los hijos antes que la raíz. |
+| `altura()` | Calcula la altura del árbol en aristas. |
+| `contarHojas()` | Cuenta los nodos que no tienen hijos. |
+
+### Ejemplos de consultas
+
+Primera estación:
+
+```javascript
+const primera = indice.minimo();
+console.log(primera.estacion);
+```
+
+Última estación:
+
+```javascript
+const ultima = indice.maximo();
+console.log(ultima.estacion);
+```
+
+Estaciones de la zona norte:
+
+```javascript
+const zonaNorte = indice.rango(10, 30);
+
+zonaNorte.forEach((nodo) => {
+    console.log(nodo.codigo, nodo.estacion);
+});
+```
+
+### Rendimiento del índice
+
+El rendimiento de un árbol binario de búsqueda depende de su altura y de la distribución de sus nodos.
+
+- Un árbol equilibrado permite búsquedas e inserciones de aproximadamente O(log n).
+- Un árbol degenerado puede requerir O(n) operaciones en el peor caso.
+
+La versión 0.1 incluye una prueba que demuestra cómo la inserción ascendente de los códigos convierte el ABB en una estructura lineal de 20 niveles.
+
+### Versión
+
+**v0.1 — Índice de estaciones consultable**
+
+Esta versión incorpora consultas de mínimo, máximo y rango, un reporte de consultas y un análisis del árbol degenerado.
+
+### Próxima etapa
+
+En el siguiente MiniReto se implementará un grafo para representar las conexiones entre estaciones y las relaciones entre diferentes líneas de transporte.
 
 ---
 
