@@ -978,3 +978,254 @@ Esta exploración permitirá analizar qué sucede cuando se cierra una estación
 - [x] Documentar la comparación entre lista y matriz.
 - [x] Crear los commits individuales.
 - [x] Publicar los cambios en GitHub.
+
+# DÍA 2 — MINIRETO 6: BÚSQUEDA EN PROFUNDIDAD Y ESTACIONES CRÍTICAS
+
+## 1. Objetivo
+
+Implementar la búsqueda en profundidad (DFS) para explorar la red de transporte Ruta Paisa, identificar estaciones alcanzables, detectar componentes conectados y analizar el efecto del cierre de estaciones.
+
+Se desarrollaron dos implementaciones:
+
+- DFS recursivo utilizando la pila de llamadas.
+- DFS iterativo utilizando una pila explícita.
+
+También se implementó el análisis de componentes conectados y la identificación de estaciones críticas o puntos de articulación.
+
+## 2. Implementación del DFS
+
+Se ampliaron los métodos de la clase `Grafo` en `src/Grafo.js`.
+
+### 2.1. DFS recursivo
+
+El método `dfs(inicio, cerradas)` utiliza un `Set` para registrar los vértices visitados.
+
+El algoritmo:
+
+1. Recibe una estación inicial y un conjunto de estaciones cerradas.
+2. Comprueba que la estación inicial exista y no esté cerrada.
+3. Marca la estación actual como visitada.
+4. Explora recursivamente sus vecinos que no estén visitados ni cerrados.
+5. Devuelve las estaciones alcanzables.
+
+### 2.2. DFS iterativo
+
+El método `dfsIterativo(inicio, cerradas)` realiza la misma exploración utilizando un arreglo como pila.
+
+La operación `pop()` permite extraer el último elemento agregado.
+
+Las estaciones se registran en el conjunto de visitados al ingresar a la pila, evitando procesarlas repetidamente.
+
+### 2.3. Comparación de implementaciones
+
+Las dos implementaciones encuentran las mismas estaciones alcanzables.
+
+La diferencia está en la administración de la exploración:
+
+- DFS recursivo: utiliza la pila de llamadas de JavaScript.
+- DFS iterativo: administra explícitamente una pila mediante un arreglo.
+
+## 3. Traza del DFS desde Santo Domingo
+
+La exploración comienza en Santo Domingo (29), utilizando vecinos ordenados por código.
+
+### 3.1. Primeras seis llamadas recursivas
+
+| Paso | Estación visitada | Pila de llamadas |
+|---:|---|---|
+| 1 | Santo Domingo (29) | 29 |
+| 2 | Andalucía (27) | 29 → 27 |
+| 3 | Acevedo (25) | 29 → 27 → 25 |
+| 4 | Caribe (30) | 29 → 27 → 25 → 30 |
+| 5 | Bello (20) | 29 → 27 → 25 → 30 → 20 |
+| 6 | Niquía (10) | 29 → 27 → 25 → 30 → 20 → 10 |
+
+Cuando Niquía no encuentra vecinos nuevos, termina su llamada y el algoritmo regresa a Bello.
+
+Posteriormente continúa explorando las demás conexiones disponibles.
+
+### 3.2. Recorrido completo esperado
+
+```text
+29 → 27 → 25 → 30 → 20 → 10 → 35 → 40 → 45 → 50
+→ 52 → 54 → 56 → 58 → 59 → 60 → 65 → 70 → 80 → 90
+```
+
+Se alcanzan las 20 estaciones de la red original.
+
+## 4. Componentes conectados
+
+Se implementó `componentes(cerradas)` para identificar grupos de estaciones que permanecen conectados entre sí.
+
+El algoritmo recorre los vértices y, cuando encuentra uno que no está cerrado ni visitado, inicia un DFS.
+
+Todas las estaciones alcanzadas por ese DFS pertenecen al mismo componente.
+
+La red original tiene un único componente conectado:
+
+| Estado | Componentes |
+|---|---:|
+| Red completa | 1 |
+| Estaciones | 20 |
+| Conexiones | 21 |
+
+## 5. Simulación del cierre de Estadio
+
+Se simuló el cierre de Estadio (56), agregando su código al conjunto de estaciones cerradas.
+
+### 5.1. Resultado
+
+La red queda dividida en dos componentes:
+
+**Componente 1: 17 estaciones**
+
+Niquía, Bello, Acevedo, Andalucía, Santo Domingo, Caribe, Universidad, Hospital, Parque Berrío, San Antonio, Cisneros, Suramericana, Exposiciones, Industriales, Poblado, Itagüí y La Estrella.
+
+**Componente 2: 2 estaciones**
+
+Floresta (58) y San Javier (59).
+
+### 5.2. Conclusión del cierre
+
+Floresta y San Javier quedan desconectadas del componente principal.
+
+La razón es que Floresta solamente tiene una conexión con Estadio y San Javier solamente tiene una conexión con Floresta.
+
+Al cerrar Estadio se elimina el único acceso de ese pequeño grupo al resto de la red.
+
+El centro de control debe considerar buses de apoyo para atender las estaciones afectadas.
+
+## 6. Identificación de estaciones críticas
+
+Una estación crítica es un vértice cuya eliminación aumenta la cantidad de componentes conectados del grafo.
+
+Como la red original tiene un componente, una estación es crítica si al cerrarla aparecen dos o más componentes.
+
+Se analizaron individualmente las 20 estaciones.
+
+### 6.1. Resultados
+
+| Estación cerrada | Código | Componentes | Justificación |
+|---|---:|---:|---|
+| Bello | 20 | 2 | Niquía queda separada |
+| Acevedo | 25 | 2 | Andalucía y Santo Domingo quedan separados |
+| Andalucía | 27 | 2 | Santo Domingo queda separado |
+| Caribe | 30 | 3 | Se separan Niquía-Bello, el ramal K y el resto de la red |
+| Universidad | 35 | 2 | El sector Niquía-Bello-Caribe queda separado |
+| Hospital | 40 | 2 | El sector que contiene Universidad y Caribe queda separado del resto |
+| Estadio | 56 | 2 | Floresta y San Javier quedan separados |
+| Floresta | 58 | 2 | San Javier queda separado |
+| Industriales | 65 | 2 | Poblado, Itagüí y La Estrella quedan separados |
+| Poblado | 70 | 2 | Itagüí y La Estrella quedan separados |
+| Itagüí | 80 | 2 | La Estrella queda separada |
+
+**Total: 11 estaciones críticas.**
+
+### 6.2. Componentes que justifican cada cierre
+
+- Bello (20): `{Niquía}` y las otras 18 estaciones.
+- Acevedo (25): `{Andalucía, Santo Domingo}` y las otras 17 estaciones.
+- Andalucía (27): `{Santo Domingo}` y las otras 18 estaciones.
+- Caribe (30): `{Niquía, Bello}`, `{Acevedo, Andalucía, Santo Domingo}` y las otras 14 estaciones.
+- Universidad (35): `{Niquía, Bello, Caribe, Acevedo, Andalucía, Santo Domingo}` y las otras 13 estaciones.
+- Hospital (40): `{Niquía, Bello, Caribe, Acevedo, Andalucía, Santo Domingo, Universidad}` y las otras 12 estaciones.
+- Estadio (56): `{Floresta, San Javier}` y las otras 17 estaciones.
+- Floresta (58): `{San Javier}` y las otras 18 estaciones.
+- Industriales (65): `{Poblado, Itagüí, La Estrella}` y las otras 16 estaciones.
+- Poblado (70): `{Itagüí, La Estrella}` y las otras 17 estaciones.
+- Itagüí (80): `{La Estrella}` y las otras 18 estaciones.
+
+## 7. Diferencia entre grado y estación crítica
+
+El grado indica la cantidad de conexiones directas de una estación.
+
+Una estación crítica se determina por el efecto que produce su eliminación sobre la conectividad.
+
+Por eso, una estación puede tener grado 2 y ser crítica.
+
+Por ejemplo:
+
+- Floresta tiene grado 2, pero al cerrarla San Javier queda desconectada.
+- Bello tiene grado 2, pero al cerrarla Niquía queda desconectada.
+- Caribe tiene grado 3 y al cerrarla aparecen tres componentes.
+
+No todas las estaciones de transbordo son necesariamente críticas, ni todas las estaciones críticas tienen que ser estaciones de transbordo.
+
+## 8. Complejidad algorítmica
+
+Sea V el número de vértices y E el número de aristas.
+
+### 8.1. DFS recursivo
+
+Cada vértice se visita como máximo una vez y se revisan sus conexiones.
+
+\[
+O(V + E)
+\]
+
+### 8.2. DFS iterativo
+
+También visita cada vértice como máximo una vez y revisa las aristas del grafo.
+
+\[
+O(V + E)
+\]
+
+### 8.3. Componentes conectados
+
+Cada vértice y cada conexión se procesan de manera acotada durante una ejecución del método.
+
+\[
+O(V + E)
+\]
+
+### 8.4. Análisis de todas las estaciones críticas
+
+La implementación prueba el cierre individual de cada estación y calcula los componentes después de cada cierre.
+
+Por tanto, el costo de esta estrategia directa es:
+
+\[
+O(V(V + E))
+\]
+
+Esto es distinto de la complejidad de una sola ejecución de DFS.
+
+Existe un algoritmo especializado llamado Tarjan que permite encontrar todos los puntos de articulación en:
+
+\[
+O(V + E)
+\]
+
+Para este MiniReto se utilizó el análisis mediante cierres individuales porque permite mostrar directamente los componentes que justifican cada estación crítica.
+
+## 9. Conclusiones
+
+1. DFS permite explorar las estaciones alcanzables desde un punto de partida.
+2. Los conjuntos `Set` evitan visitar repetidamente las mismas estaciones.
+3. La versión recursiva utiliza la pila de llamadas y la iterativa utiliza una pila explícita.
+4. Los componentes conectados permiten identificar los grupos que permanecen comunicados después de un cierre.
+5. El cierre de Estadio deja a Floresta y San Javier desconectadas del componente principal.
+6. Se identificaron 11 estaciones críticas mediante el análisis individual de cierres.
+7. DFS y el cálculo de componentes tienen complejidad O(V + E) por ejecución.
+
+## 10. Conexión con el siguiente reto
+
+En el MiniReto 7 se implementará una búsqueda en anchura (BFS).
+
+A diferencia de DFS, que explora una rama en profundidad, BFS utiliza una cola para explorar primero las estaciones más cercanas.
+
+Esta propiedad permitirá encontrar rutas con el menor número de paradas cuando todas las conexiones tengan el mismo costo.
+
+## 11. Control de versiones y entrega
+
+- [x] Implementar DFS recursivo.
+- [x] Implementar DFS iterativo.
+- [x] Implementar el cálculo de componentes conectados.
+- [x] Verificar los recorridos desde Santo Domingo.
+- [x] Simular el cierre de Estadio.
+- [x] Identificar las 11 estaciones críticas.
+- [x] Verificar la equivalencia entre DFS recursivo e iterativo.
+- [x] Documentar la traza y la complejidad.
+- [x] Crear los commits individuales.
+- [x] Publicar los cambios en GitHub.
