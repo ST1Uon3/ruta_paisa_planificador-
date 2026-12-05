@@ -2162,3 +2162,204 @@ También se reforzó la importancia de separar las estructuras de datos según s
 
 En el MiniReto 12 se integrarán las funcionalidades desarrolladas durante el proyecto en la versión final del planificador Ruta Paisa y se preparará la sustentación técnica de las decisiones tomadas.
 
+# MiniReto 12 — Integración y cierre de Ruta Paisa v1.0
+
+## 1. Objetivo
+
+Integrar los conocimientos y las estructuras de datos desarrolladas durante los once MiniRetos anteriores en una aplicación funcional de planificación de rutas para el emprendimiento Ruta Paisa.
+
+El objetivo fue organizar el código por responsabilidades, implementar una interfaz de ejecución mediante consola, integrar las funcionalidades principales y verificar su funcionamiento mediante pruebas automatizadas.
+
+## 2. Organización del proyecto
+
+Se reorganizó el código en tres áreas principales:
+
+### 2.1. Estructuras
+
+Carpeta: `src/estructuras/`
+
+Contiene las implementaciones de las estructuras de datos:
+
+- Árbol binario de búsqueda.
+- Nodos del árbol.
+- Grafo no dirigido.
+- Grafo dirigido.
+- Cola.
+
+### 2.2. Dominio
+
+Carpeta: `src/dominio/`
+
+Contiene la lógica principal de la aplicación:
+
+- Construcción del índice de estaciones.
+- Construcción de la red de transporte.
+- Gestión de rutas y transbordos.
+- Análisis de estaciones críticas.
+- Validación de planes de mantenimiento.
+
+### 2.3. Retos
+
+Carpeta: `src/retos/`
+
+Conserva las soluciones y ejercicios desarrollados durante los MiniRetos.
+
+## 3. Funcionalidades integradas
+
+### 3.1. Consulta de rutas
+
+Se integró BFS para encontrar recorridos entre estaciones, identificando las conexiones y los cambios de línea necesarios.
+
+También se incorporó la posibilidad de excluir estaciones cerradas durante la búsqueda.
+
+### 3.2. Listado de estaciones
+
+Se utilizó el recorrido inorden del árbol binario de búsqueda para presentar las estaciones organizadas por código.
+
+### 3.3. Consulta por rango
+
+Se integró la búsqueda por rango del árbol binario, permitiendo consultar las estaciones comprendidas entre dos códigos.
+
+### 3.4. Análisis de estaciones críticas
+
+Se utilizó el análisis de componentes conexos para identificar estaciones cuya eliminación incrementa la cantidad de componentes de la red.
+
+El sistema identificó 11 estaciones críticas, entre ellas Caribe, código 30.
+
+### 3.5. Validación del mantenimiento
+
+Se integró el grafo dirigido para representar las dependencias entre tareas.
+
+El sistema detecta ciclos en el plan original y valida un orden topológico para el plan corregido:
+
+`T1 → T2 → T5 → T3 → T4 → T6`
+
+## 4. Pruebas automatizadas
+
+Se creó el archivo `pruebas/todo.js` para verificar el comportamiento de las cinco funcionalidades principales.
+
+Las pruebas incluyen casos normales y casos límite.
+
+### 4.1. Resultados
+
+| Funcionalidad | Pruebas | Resultado |
+|---|---:|---|
+| Consulta de rutas, transbordos y cierres | 4 | Aprobadas |
+| Listado de estaciones | 2 | Aprobadas |
+| Consulta por rango | 3 | Aprobadas |
+| Estaciones críticas | 3 | Aprobadas |
+| Mantenimiento | 4 | Aprobadas |
+| **Total** | **16** | **16 aprobadas** |
+
+### 4.2. Ejecución
+
+Comando utilizado:
+
+```powershell
+node pruebas/todo.js
+```
+
+Resultado final:
+
+- Pruebas aprobadas: 16.
+- Pruebas fallidas: 0.
+- Total ejecutadas: 16.
+- Resultado general: OK.
+
+## 5. Conceptos y aprendizajes
+
+Durante este MiniReto se reforzaron los siguientes conceptos:
+
+- Modularización y separación de responsabilidades.
+- Integración de estructuras de datos.
+- Búsqueda en anchura para encontrar rutas.
+- Recorridos de árboles binarios de búsqueda.
+- Análisis de conectividad en grafos.
+- Detección de ciclos y ordenamiento topológico.
+- Pruebas automatizadas e identificación de errores.
+- Documentación técnica mediante Markdown.
+
+También se comprobó la importancia de diferenciar los errores de implementación de los errores presentes en las propias pruebas.
+
+## 6. Resumen de los doce MiniRetos
+
+### MiniReto 1 — Estaciones y recursión
+
+Introducción a la organización de estaciones y a los conceptos fundamentales de árboles y recursividad.
+
+### MiniReto 2 — Árbol binario de búsqueda
+
+Implementación del árbol binario de búsqueda y operaciones de inserción y búsqueda.
+
+### MiniReto 3 — Recorridos y altura
+
+Desarrollo de recorridos del árbol y análisis de su altura y estructura.
+
+### MiniReto 4 — Consultas en el árbol
+
+Implementación de operaciones para encontrar valores mínimos, máximos y consultar rangos.
+
+### MiniReto 5 — Representación de la red
+
+Introducción a los grafos y a las listas de adyacencia para representar conexiones entre estaciones.
+
+### MiniReto 6 — DFS y conectividad
+
+Aplicación de búsqueda en profundidad, análisis de cierres y exploración de estaciones críticas.
+
+### MiniReto 7 — Rutas mínimas
+
+Implementación de BFS para encontrar recorridos con el menor número de conexiones.
+
+### MiniReto 8 — Integración de estructuras
+
+Integración del árbol y el grafo para construir una solución de consulta y planificación.
+
+### MiniReto 9 — Detección de duplicados
+
+Utilización de conjuntos (`Set`) para identificar y gestionar elementos repetidos.
+
+### MiniReto 10 — Análisis de demanda
+
+Aplicación de ventanas deslizantes y estructuras `Map` para analizar frecuencias y comportamientos de demanda.
+
+### MiniReto 11 — Dependencias y mantenimiento
+
+Implementación de grafos dirigidos, detección de ciclos y ordenamiento topológico para organizar tareas dependientes.
+
+### MiniReto 12 — Integración y versión 1.0
+
+Consolidación de las funcionalidades, reorganización de archivos, creación de pruebas automatizadas y documentación final del producto.
+
+## 7. Reflexión final
+
+La estrategia más útil durante el desarrollo fue dividir los problemas grandes en funcionalidades pequeñas y resolver cada uno utilizando la estructura de datos más apropiada.
+
+El uso de árboles permitió organizar y consultar estaciones; los grafos facilitaron representar las conexiones y dependencias; BFS y DFS permitieron analizar recorridos y conectividad; y las pruebas automatizadas ayudaron a comprobar que la integración funcionara correctamente.
+
+Otro aprendizaje importante fue validar los resultados antes de continuar con nuevas funcionalidades. Esto permitió detectar inconsistencias, corregir comprobaciones y evitar modificar código que ya funcionaba correctamente.
+
+La integración de los doce MiniRetos permitió pasar de ejercicios individuales de estructuras de datos y algoritmos a una aplicación organizada y funcional.
+
+## 8. Estado de cierre
+
+### Completado
+
+- [x] Organización de carpetas y módulos.
+- [x] Integración de las cinco funcionalidades.
+- [x] Entrada principal por consola.
+- [x] Pruebas automatizadas.
+- [x] 16 pruebas aprobadas y 0 fallidas.
+- [x] README descriptivo.
+- [x] Documentación de decisiones técnicas y complejidades.
+
+### Pendiente de realizar
+
+- [x] Preparar y realizar la sustentación de cinco minutos.
+- [x] Presentar el proyecto ante el grupo o trío.
+- [x] Registrar la evaluación real mediante la rúbrica.
+- [x] Realizar los commits finales.
+- [x] Crear la etiqueta de versión `v1.0`.
+- [x] Publicar los cambios en el repositorio remoto.
+
+
