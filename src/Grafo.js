@@ -1,7 +1,17 @@
+
 class Grafo {
     constructor() {
-        // Cada estación tiene un conjunto de estaciones vecinas.
         this.listaAdyacencia = new Map();
+
+        // Cada conexión conserva las líneas que la utilizan.
+        this.lineasConexion = new Map();
+    }
+
+    claveConexion(origen, destino) {
+        const menor = Math.min(origen, destino);
+        const mayor = Math.max(origen, destino);
+
+        return `${menor}-${mayor}`;
     }
 
     agregarEstacion(codigo) {
@@ -10,7 +20,7 @@ class Grafo {
         }
     }
 
-    conectar(origen, destino) {
+    conectar(origen, destino, linea = "Sin línea") {
         if (
             !this.listaAdyacencia.has(origen) ||
             !this.listaAdyacencia.has(destino)
@@ -18,9 +28,18 @@ class Grafo {
             throw new Error("No se puede conectar una estación inexistente.");
         }
 
-        // El grafo es no dirigido: la conexión se registra en ambos sentidos.
+        // Las conexiones son bidireccionales.
         this.listaAdyacencia.get(origen).add(destino);
         this.listaAdyacencia.get(destino).add(origen);
+
+        const clave = this.claveConexion(origen, destino);
+
+        if (!this.lineasConexion.has(clave)) {
+            this.lineasConexion.set(clave, new Set());
+        }
+
+        // Una conexión puede pertenecer a más de una línea.
+        this.lineasConexion.get(clave).add(linea);
     }
 
     vecinos(codigo) {
@@ -28,11 +47,19 @@ class Grafo {
             return [];
         }
 
-        return [...this.listaAdyacencia.get(codigo)].sort((a, b) => a - b);
+        return [...this.listaAdyacencia.get(codigo)].sort(
+            (a, b) => a - b
+        );
     }
 
     grado(codigo) {
         return this.vecinos(codigo).length;
+    }
+
+    obtenerLineas(origen, destino) {
+        const clave = this.claveConexion(origen, destino);
+
+        return [...(this.lineasConexion.get(clave) || [])].sort();
     }
 
     cantidadEstaciones() {
@@ -98,7 +125,6 @@ class Grafo {
 
             visitados.add(actual);
 
-            // Se invierte el orden para conservar el recorrido ascendente.
             const vecinos = this.vecinos(actual).reverse();
 
             for (const vecino of vecinos) {
@@ -141,21 +167,15 @@ class Grafo {
     rutaMasCorta(origen, destino, cerradas = new Set()) {
         cerradas = new Set(cerradas);
 
-        // Validar que las estaciones existan.
         if (
             !this.listaAdyacencia.has(origen) ||
-            !this.listaAdyacencia.has(destino)
+            !this.listaAdyacencia.has(destino) ||
+            cerradas.has(origen) ||
+            cerradas.has(destino)
         ) {
             return null;
         }
 
-        // Una estación cerrada no puede utilizarse como punto de partida
-        // ni como destino.
-        if (cerradas.has(origen) || cerradas.has(destino)) {
-            return null;
-        }
-
-        // Si el origen y el destino son iguales, la ruta tiene una estación.
         if (origen === destino) {
             return [origen];
         }
@@ -166,7 +186,6 @@ class Grafo {
         const visitados = new Set([origen]);
         const padres = new Map();
 
-        // BFS: primero se exploran las estaciones más cercanas al origen.
         while (inicioCola < cola.length) {
             const actual = cola[inicioCola];
             inicioCola++;
@@ -180,12 +199,10 @@ class Grafo {
                 padres.set(vecino, actual);
                 cola.push(vecino);
 
-                // Al descubrir el destino ya conocemos su ruta mínima.
                 if (vecino === destino) {
                     const ruta = [];
                     let actualRuta = destino;
 
-                    // Reconstruir el camino desde el destino hasta el origen.
                     while (actualRuta !== undefined) {
                         ruta.push(actualRuta);
 
@@ -201,7 +218,6 @@ class Grafo {
             }
         }
 
-        // La cola se agotó: no existe una ruta disponible.
         return null;
     }
 }
