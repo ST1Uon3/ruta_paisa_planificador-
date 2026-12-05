@@ -1,395 +1,255 @@
-# Ruta Paisa — Planificador de Rutas
+# Ruta Paisa — Planificador de rutas de transporte
 
-Proyecto académico de Algoritmia 2 correspondiente a la Semana 4. Su propósito es modelar y analizar una red simplificada de transporte mediante estructuras de datos y algoritmos.
+## 1. Descripción del proyecto
 
-## MiniReto 1 — Árbol general
+**Ruta Paisa** es un sistema de planificación de rutas para una red de transporte urbano. Su propósito es facilitar la consulta de recorridos entre estaciones, identificar rutas alternativas cuando existen cierres, analizar estaciones críticas y validar planes de mantenimiento.
 
-En este primer reto se representa la jerarquía de la red piloto de Ruta Paisa mediante un árbol general.
+El proyecto integra diferentes estructuras de datos y algoritmos para resolver problemas relacionados con la organización, búsqueda y conectividad de una red de transporte.
 
-La estructura contiene:
+Esta versión corresponde a **v1.0**, que reúne las funcionalidades desarrolladas durante los doce MiniRetos del proyecto.
 
-- Una raíz: Red Ruta Paisa.
-- Tres líneas: A, B y K.
-- Veintidós apariciones de estaciones.
-- Tres servicios: bicicletas públicas, ascensor y parqueadero.
+## 2. Problema que resuelve
 
-## Tecnologías
+En una red de transporte urbano es necesario conocer cómo desplazarse entre dos estaciones, qué alternativas existen cuando una estación está cerrada y cuáles estaciones pueden afectar significativamente la conectividad del sistema.
 
-- Node.js
-- JavaScript
-- Git
-- GitHub
+También es importante organizar la información de las estaciones y establecer un orden correcto para ejecutar actividades de mantenimiento que tienen dependencias entre sí.
 
-## Estructura del proyecto
+Ruta Paisa aborda estos problemas mediante árboles binarios de búsqueda, grafos, recorridos BFS y DFS, análisis de componentes conexos y ordenamiento topológico.
 
-```text
-ruta-paisa-planificador/
-├── src/
-│   ├── NodoArbol.js
-│   └── red.js
-├── bitacora.md
-└── README.md
-```
+## 3. Funcionalidades principales
 
-## Ejecución
+### 3.1. Consulta de rutas
 
-Se requiere tener Node.js instalado.
+Permite encontrar una ruta entre dos estaciones utilizando el algoritmo de búsqueda en anchura (BFS).
 
-Desde la carpeta principal del proyecto, ejecutar:
+El sistema presenta:
 
-```bash
-node src/red.js
-```
+- Estaciones que conforman el recorrido.
+- Número total de conexiones.
+- Línea correspondiente a cada tramo.
+- Transbordos necesarios.
+- Mensajes cuando una estación no existe o no hay una ruta disponible.
 
-El programa imprime la jerarquía de la red y muestra los resultados de las funciones recursivas.
+### 3.2. Gestión de cierres
 
-## Funciones implementadas
+Permite indicar estaciones cerradas para que el algoritmo de búsqueda evite utilizarlas.
 
-| Función | Descripción |
-|---|---|
-| `imprimirArbol` | Imprime el árbol con sangría por nivel |
-| `contarNodos` | Cuenta todos los nodos |
-| `contarHojas` | Cuenta los nodos sin hijos |
-| `altura` | Calcula la altura del árbol |
+Si existe un recorrido alternativo, el sistema lo presenta. Si el origen o destino está cerrado, informa que no es posible realizar la consulta.
 
-## Resultados esperados
+### 3.3. Listado ordenado de estaciones
 
-| Indicador | Resultado |
-|---|---:|
-| Líneas | 3 |
-| Apariciones de estaciones | 22 |
-| Servicios | 3 |
-| Nodos totales | 29 |
-| Hojas | 23 |
-| Altura en aristas | 3 |
-| Niveles | 4 |
+Utiliza un árbol binario de búsqueda (ABB) para almacenar y consultar las estaciones por código.
 
-## Decisión técnica: árbol general frente a grafo
+El recorrido inorden permite presentar las estaciones en orden ascendente.
 
-El árbol general permite representar la jerarquía de líneas, estaciones y servicios. Sin embargo, las estaciones San Antonio y Caribe aparecen en más de una línea.
+### 3.4. Consulta por rango de códigos
 
-Como un nodo de árbol solo puede tener un padre, en este ejercicio se representan esas apariciones mediante nodos independientes.
+Permite consultar las estaciones cuyos códigos se encuentran dentro de un intervalo determinado.
 
-Para modelar una red de transporte con estaciones compartidas, transbordos y conexiones entre líneas, una estructura de grafo sería más apropiada.
+La búsqueda aprovecha la organización del árbol binario para evitar recorrer innecesariamente todos sus nodos.
 
-## Documentación
+### 3.5. Análisis de estaciones críticas
 
-El desarrollo, la representación gráfica, las pruebas y el análisis conceptual se encuentran en `bitacora.md`.
+Identifica estaciones cuya eliminación incrementa el número de componentes conexos de la red.
 
-## Estado del proyecto
+Este análisis permite reconocer puntos cuya interrupción puede dividir la red y afectar la movilidad.
 
-- [x] Estructura inicial del proyecto.
-- [x] Clase NodoArbol.
-- [x] Construcción del árbol general.
-- [x] Funciones recursivas.
-- [x] Documentación del MiniReto 1.
-- [x] Verificación local.
-- [x] Publicación en GitHub.
+### 3.6. Validación del mantenimiento
 
-## MiniReto 2 — Árbol binario de búsqueda
+Representa las tareas de mantenimiento mediante un grafo dirigido.
 
-Se implementó un árbol binario de búsqueda para indexar las estaciones de Ruta Paisa mediante sus códigos numéricos.
+El sistema permite:
 
-### Características
+- Detectar ciclos en el plan original.
+- Identificar dependencias entre tareas.
+- Evaluar un plan corregido.
+- Obtener un orden topológico válido cuando no existen ciclos.
 
-- Inserción de estaciones por código.
-- Búsqueda de estaciones mediante comparación de claves.
-- Rechazo de códigos duplicados.
-- Conteo de comparaciones realizadas.
-- Manejo de búsquedas sin resultado.
+## 4. Tecnologías y conceptos utilizados
 
-### Archivo
+- **JavaScript:** lenguaje de programación.
+- **Node.js:** entorno de ejecución.
+- **CommonJS:** organización e importación de módulos.
+- **Árbol binario de búsqueda:** almacenamiento y consulta ordenada.
+- **Grafos no dirigidos:** representación de la red de transporte.
+- **Grafos dirigidos:** representación de dependencias de mantenimiento.
+- **BFS:** búsqueda de rutas con el menor número de conexiones.
+- **DFS:** exploración de grafos y análisis de conectividad.
+- **Ordenamiento topológico:** organización de tareas dependientes.
 
-```text
-src/
-├── NodoArbol.js
-├── red.js
-└── ArbolBusqueda.js
-```
-
-### Ejecución
-
-```bash
-node src/ArbolBusqueda.js
-```
-
-### Complejidad
-
-| Operación | Caso promedio | Peor caso |
-|---|---|---|
-| Inserción | O(log n) | O(n) |
-| Búsqueda | O(log n) | O(n) |
-
-La complejidad depende de la altura del árbol. Si queda desbalanceado, puede comportarse como una lista enlazada.
-
-### Política de claves duplicadas
-
-No se permiten códigos repetidos. El método `insertar` devuelve `false` si la clave ya está registrada y conserva la estación original.
-
-### Pruebas realizadas
-
-| Código | Estación | Comparaciones |
-|---:|---|---:|
-| 50 | San Antonio | 1 |
-| 59 | San Javier | 7 |
-| 10 | Niquía | 4 |
-| 35 | Universidad | 4 |
-| 33 | No encontrada | 4 |
-
-Las búsquedas exitosas devuelven el código, el nombre de la estación y el número de comparaciones. Las búsquedas fallidas devuelven `null` y conservan su contador en `ultimaBusquedaComparaciones`.
-
-## MiniReto 3 — Recorridos del árbol binario
-
-Se implementaron tres recorridos recursivos para procesar el índice de estaciones de Ruta Paisa.
-
-### Recorridos implementados
-
-| Recorrido | Orden | Aplicación |
-|---|---|---|
-| Inorden | Izquierda, raíz, derecha | Listado ordenado por código |
-| Preorden | Raíz, izquierda, derecha | Exportación y reconstrucción del árbol |
-| Postorden | Izquierda, derecha, raíz | Procesamiento de hijos antes que el padre |
-
-Los tres métodos reciben un callback que se ejecuta al visitar cada nodo.
-
-### Funciones adicionales
-
-- `altura()`: calcula la altura del árbol en aristas.
-- `contarHojas()`: cuenta los nodos sin hijos.
-- `representarForma(nodo)`: genera una representación estructural para comparar árboles.
-
-### Resultados
-
-| Indicador | Resultado |
-|---|---:|
-| Estaciones | 20 |
-| Altura real | 6 |
-| Altura mínima teórica | 4 |
-| Hojas | 8 |
-| Nodos procesados en postorden | 20 |
-| Reconstrucción con la misma forma | Sí |
-
-### Ejecución
-
-```bash
-node src/ArbolBusqueda.js
-```
-
-La reconstrucción utiliza el recorrido preorden y vuelve a insertar las estaciones en un árbol nuevo. Se compara recursivamente la estructura de ambos árboles, incluyendo sus posiciones vacías.
-
-## Planificador Ruta Paisa v0.1
-
-### Descripción del proyecto
-
-Planificador Ruta Paisa es un proyecto académico desarrollado en JavaScript para aplicar estructuras de datos y algoritmos en la organización de una red simplificada de transporte.
-
-El proyecto utiliza árboles generales y árboles binarios de búsqueda para representar y consultar estaciones del sistema.
-
-En esta versión se amplía el índice de estaciones con consultas por código, mínimo, máximo y rangos, además de un análisis del efecto del orden de inserción sobre el rendimiento de un árbol binario de búsqueda.
-
-### Tecnologías utilizadas
-
-- JavaScript.
-- Node.js.
-- Git y GitHub.
-- Estructuras de datos: árboles generales y árboles binarios de búsqueda.
-
-### Estructura del proyecto
+## 5. Estructura del proyecto
 
 ```text
 ruta_paisa_planificador/
+│
 ├── src/
-│   ├── NodoArbol.js
-│   ├── red.js
-│   ├── ArbolBusqueda.js
-│   └── indice.js
-├── bitacora.md
+│   ├── estructuras/
+│   │   ├── ArbolBusqueda.js
+│   │   ├── cola.js
+│   │   ├── Grafo.js
+│   │   ├── GrafoDirigido.js
+│   │   └── NodoArbol.js
+│   │
+│   ├── dominio/
+│   │   ├── indice.js
+│   │   ├── mantenimiento.js
+│   │   ├── planificador.js
+│   │   ├── red.js
+│   │   └── red_arbol.js
+│   │
+│   ├── retos/
+│   │   ├── duplicados.js
+│   │   └── demanda.js
+│   │
+│   └── planificador.js
+│
+├── pruebas/
+│   └── todo.js
+│
 └── README.md
 ```
 
-### Instalación y ejecución
+### Responsabilidad de las carpetas
 
-Se necesita tener Node.js instalado.
+**`src/estructuras/`**
 
-Clonar el repositorio:
+Contiene las implementaciones de las estructuras de datos utilizadas por el proyecto: árboles, grafos y cola.
 
-```bash
-git clone https://github.com/ST1Uon3/ruta_paisa_planificador-
-```
+**`src/dominio/`**
 
-Entrar al directorio:
+Contiene la lógica principal del sistema: construcción del índice, creación de la red, planificación de rutas y validación del mantenimiento.
 
-```bash
-cd ruta_paisa_planificador
-```
+**`src/retos/`**
 
-Ejecutar la representación de la red:
+Agrupa soluciones y ejercicios desarrollados durante los MiniRetos.
 
-```bash
-node src/red.js
-```
+**`pruebas/`**
 
-Ejecutar el índice de estaciones y sus consultas:
+Contiene las pruebas automatizadas para verificar el funcionamiento de las funcionalidades principales.
 
-```bash
-node src/indice.js
-```
-
-### Consultas soportadas por el índice
-
-La clase `ArbolBusqueda` ofrece las siguientes operaciones:
-
-| Método | Descripción |
-|---|---|
-| `insertar(codigo, estacion)` | Agrega una estación al árbol. |
-| `buscar(codigo)` | Busca una estación y registra las comparaciones. |
-| `minimo()` | Devuelve el nodo con el menor código. |
-| `maximo()` | Devuelve el nodo con el mayor código. |
-| `rango(desde, hasta)` | Devuelve las estaciones comprendidas en un intervalo. |
-| `inorden(callback)` | Recorre las estaciones en orden ascendente. |
-| `preorden(callback)` | Recorre primero la raíz y después sus subárboles. |
-| `postorden(callback)` | Recorre los hijos antes que la raíz. |
-| `altura()` | Calcula la altura del árbol en aristas. |
-| `contarHojas()` | Cuenta los nodos que no tienen hijos. |
-
-### Ejemplos de consultas
-
-Primera estación:
-
-```javascript
-const primera = indice.minimo();
-console.log(primera.estacion);
-```
-
-Última estación:
-
-```javascript
-const ultima = indice.maximo();
-console.log(ultima.estacion);
-```
-
-Estaciones de la zona norte:
-
-```javascript
-const zonaNorte = indice.rango(10, 30);
-
-zonaNorte.forEach((nodo) => {
-    console.log(nodo.codigo, nodo.estacion);
-});
-```
-
-### Rendimiento del índice
-
-El rendimiento de un árbol binario de búsqueda depende de su altura y de la distribución de sus nodos.
-
-- Un árbol equilibrado permite búsquedas e inserciones de aproximadamente O(log n).
-- Un árbol degenerado puede requerir O(n) operaciones en el peor caso.
-
-La versión 0.1 incluye una prueba que demuestra cómo la inserción ascendente de los códigos convierte el ABB en una estructura lineal de 20 niveles.
-
-### Versión
-
-**v0.1 — Índice de estaciones consultable**
-
-Esta versión incorpora consultas de mínimo, máximo y rango, un reporte de consultas y un análisis del árbol degenerado.
-
-### Próxima etapa
-
-En el siguiente MiniReto se implementará un grafo para representar las conexiones entre estaciones y las relaciones entre diferentes líneas de transporte.
-
-## Planificador de viajes — v0.2
-
-Ruta Paisa incorpora un planificador de viajes ejecutable desde la terminal. Recibe los códigos de las estaciones de origen y destino, valida su existencia y calcula una ruta con el menor número de conexiones utilizando BFS.
-
-El resultado presenta los nombres y códigos de las estaciones, las líneas utilizadas y los transbordos necesarios.
+## 6. Instalación y ejecución
 
 ### Requisitos
 
 - Node.js instalado.
-- Proyecto descargado o clonado.
-- Ejecutar los comandos desde la carpeta raíz del proyecto.
+- Git para obtener el repositorio.
 
-### Ejecución
+No se requieren dependencias externas para ejecutar las funcionalidades descritas.
 
-Consulta básica:
+### Obtener el proyecto
 
-```bash
+```powershell
+git clone https://github.com/ST1Uon3/ruta_paisa_planificador-.git
+cd ruta_paisa_planificador-
+```
+
+### Ejecutar el planificador
+
+```powershell
+node src/planificador.js
+```
+
+El comando anterior muestra la ayuda con las opciones disponibles.
+
+### Consultar una ruta
+
+```powershell
 node src/planificador.js 10 59
 ```
 
-Consultar Santo Domingo a Poblado:
+### Consultar una ruta con una estación cerrada
 
-```bash
-node src/planificador.js 29 70
-```
-
-Consultar La Estrella a Floresta:
-
-```bash
-node src/planificador.js 90 58
-```
-
-### Cerrar estaciones
-
-El parámetro `--cerradas` permite excluir estaciones del recorrido.
-
-Cerrar Estadio:
-
-```bash
+```powershell
 node src/planificador.js 29 70 --cerradas 56
 ```
 
-Cerrar varias estaciones:
+### Listar las estaciones
 
-```bash
-node src/planificador.js 10 59 --cerradas 56,40
+```powershell
+node src/planificador.js --listar
 ```
 
-Si las estaciones cerradas impiden completar el viaje, el programa informa que no existe una ruta disponible.
+### Consultar un rango de códigos
 
-### Funcionalidades
-
-- Validación de estaciones mediante árbol binario de búsqueda.
-- Representación de la red mediante un grafo no dirigido.
-- Conexiones etiquetadas con las líneas de transporte.
-- Búsqueda de rutas mínimas mediante BFS.
-- Reconstrucción del camino mediante un mapa de padres.
-- Detección y presentación de transbordos.
-- Simulación de cierres de estaciones.
-- Mensajes claros para códigos inexistentes y destinos inalcanzables.
-
-### Estructuras de datos utilizadas
-
-| Estructura | Función |
-|---|---|
-| Árbol general | Organización jerárquica de la red |
-| Árbol binario de búsqueda | Índice y validación de estaciones |
-| Grafo | Conexiones y líneas de transporte |
-| Cola | Recorrido BFS |
-| Pila | Recorrido DFS iterativo |
-| Set | Control de estaciones visitadas y cerradas |
-| Map | Padres de BFS y etiquetas de conexiones |
-
-### Archivos principales
-
-```text
-src/
-├── NodoArbol.js
-├── red_arbol.js
-├── ArbolBusqueda.js
-├── Grafo.js
-├── red.js
-└── planificador.js
+```powershell
+node src/planificador.js --rango 10 30
 ```
 
-### Versión
+### Analizar estaciones críticas
 
-**v0.2 — Planificador de viajes Ruta Paisa**
+```powershell
+node src/planificador.js --criticas
+```
 
-Esta versión integra el índice de estaciones y el grafo de transporte para ofrecer consultas de rutas desde la terminal, incluyendo líneas, transbordos y estaciones cerradas.
+### Validar el mantenimiento
 
+```powershell
+node src/planificador.js --mantenimiento
+```
 
----
+## 7. Pruebas automatizadas
 
-Proyecto académico — Algoritmia 2  
-Semana 4 — Ruta Paisa
+El proyecto dispone de un archivo de pruebas que verifica las cinco funcionalidades principales.
+
+Para ejecutarlas:
+
+```powershell
+node pruebas/todo.js
+```
+
+Las pruebas contemplan:
+
+- Rutas normales y alternativas.
+- Estaciones inexistentes y cerradas.
+- Listados ordenados y códigos únicos.
+- Rangos válidos, invertidos y con datos no enteros.
+- Identificación y orden de estaciones críticas.
+- Detección de ciclos y validación del orden topológico.
+
+**Resultado de validación de la versión v1.0:**
+
+- Pruebas ejecutadas: 16.
+- Pruebas aprobadas: 16.
+- Pruebas fallidas: 0.
+
+## 8. Decisiones técnicas y complejidad
+
+| Problema | Estructura o algoritmo | Alternativa descartada | Complejidad temporal | Justificación |
+|---|---|---|---|---|
+| Buscar estaciones por código | Árbol binario de búsqueda | Recorrido lineal de una lista | Promedio O(log n), peor caso O(n) | Mantiene los datos organizados y permite búsquedas eficientes cuando el árbol está equilibrado. |
+| Listar estaciones ordenadas | Recorrido inorden del ABB | Ordenar una lista en cada consulta | O(n) | El recorrido inorden entrega directamente los códigos en orden ascendente. |
+| Consultar estaciones por rango | Búsqueda por rango en ABB | Recorrer todas las estaciones | O(h + k), según la poda y los resultados encontrados | Evita explorar ramas que no pueden contener códigos del intervalo solicitado. |
+| Encontrar rutas entre estaciones | BFS en grafo no dirigido | DFS o búsqueda exhaustiva | O(V + E) | BFS encuentra una ruta con el menor número de conexiones en un grafo no ponderado. |
+| Evitar estaciones cerradas | BFS con conjunto de estaciones bloqueadas | Eliminar y reconstruir conexiones del grafo | O(V + E) | Permite excluir estaciones temporalmente sin modificar la estructura original. |
+| Identificar estaciones críticas | Análisis de componentes conexos | Evaluar únicamente el grado de cada estación | O(V(V + E)) en la implementación actual | Comprueba si retirar una estación incrementa la cantidad de componentes de la red. |
+| Validar dependencias de mantenimiento | Grafo dirigido, detección de ciclos y ordenamiento topológico | Orden manual de tareas | O(V + E) | Permite detectar dependencias circulares y construir un orden válido de ejecución. |
+| Administrar los recorridos BFS | Cola | Arreglo con eliminación del primer elemento | O(1) por operación de cola, con implementación enlazada | Facilita administrar los nodos pendientes de exploración sin desplazar elementos. |
+
+**Convenciones de complejidad:**
+
+- V: cantidad de vértices o estaciones.
+- E: cantidad de aristas o conexiones.
+- n: cantidad de elementos almacenados en el árbol.
+- h: altura del árbol.
+- k: cantidad de resultados encontrados en una consulta por rango.
+
+## 9. Alcance y mejoras futuras
+
+La versión actual proporciona un planificador funcional basado en estructuras de datos y algoritmos fundamentales.
+
+Entre las mejoras que podrían incorporarse posteriormente están:
+
+- Considerar tiempos de desplazamiento y distancias reales.
+- Implementar algoritmos para grafos ponderados, como Dijkstra.
+- Incorporar cierres programados y temporales.
+- Construir una interfaz gráfica para visualizar las rutas.
+- Mejorar el análisis de estaciones críticas mediante algoritmos especializados de puntos de articulación.
+- Permitir actualizar estaciones, líneas y conexiones sin modificar directamente el código fuente.
+
+## 10. Conclusión
+
+Ruta Paisa integra los conocimientos desarrollados durante los doce MiniRetos en una aplicación que representa una problemática de transporte urbano.
+
+El proyecto demuestra cómo seleccionar y combinar estructuras de datos y algoritmos según las necesidades de cada problema, considerando tanto su funcionamiento como su complejidad computacional.
+
+La versión 1.0 consolida las funcionalidades de consulta de rutas, organización de estaciones, análisis de conectividad y planificación de mantenimiento, acompañadas de pruebas automatizadas para verificar su comportamiento.
