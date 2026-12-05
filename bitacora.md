@@ -1597,3 +1597,177 @@ La solución responde al requerimiento principal de Ruta Paisa: encontrar una ru
 - [x] Ejecutar y verificar todas las pruebas.
 - [x] Registrar los commits y publicar la versión v0.2.
 
+ 
+# DÍA 3 — MINIRETO 9: PRIMERA ENTREVISTA TÉCNICA
+
+## 1. Objetivo
+
+Resolver un problema básico de detección de validaciones duplicadas en un sistema de transporte, utilizando el protocolo de entrevista técnica en voz alta y evaluando el desempeño mediante una rúbrica.
+
+El problema consiste en identificar cobros repetidos cuando coinciden la tarjeta, la estación y el minuto de validación.
+
+## 2. Comprensión del problema
+
+Una validación se considera duplicada cuando tiene la misma combinación de:
+
+- Tarjeta.
+- Estación.
+- Hora en formato `HH:MM`.
+
+Se consideran duplicados únicamente los registros posteriores a la primera aparición de una misma combinación.
+
+### Resultados esperados
+
+- Total de validaciones analizadas: 8.
+- Total de registros duplicados: 2.
+- Duplicados: T-101 en estación 50 a las 07:02 y T-330 en estación 56 a las 07:05.
+- Monto total a corregir: $6.000.
+
+La tarjeta T-205 en estación 30 a las 07:02 y a las 07:09 no se considera duplicada porque las horas son diferentes.
+
+## 3. Protocolo de resolución en voz alta
+
+### 3.1. Reformulación
+
+El problema consiste en recorrer las validaciones y detectar aquellas que repiten la misma tarjeta, estación y hora. Se deben devolver los registros repetidos y calcular el valor cobrado de más.
+
+### 3.2. Restricciones y supuestos
+
+- La hora se recibe en formato `HH:MM`.
+- El valor de cada validación es numérico.
+- Se devuelve cada aparición posterior a la primera.
+- Una combinación de tarjeta, estación y hora identifica una validación.
+- Cada registro duplicado representa un cobro que debe corregirse.
+
+### 3.3. Casos borde considerados
+
+- Lista vacía.
+- Una sola validación.
+- Misma tarjeta y estación con distinta hora.
+- Misma tarjeta y hora con distinta estación.
+- Tres apariciones de una misma combinación.
+- Valores diferentes en registros duplicados.
+
+## 4. Solución por fuerza bruta
+
+La primera alternativa consiste en comparar cada registro con los anteriores para verificar si existe una combinación idéntica de tarjeta, estación y hora.
+
+**Complejidad:**
+
+- Tiempo: O(n²), porque se realizan comparaciones entre registros.
+- Espacio auxiliar: O(1), sin contar el arreglo de resultados.
+
+Esta solución es fácil de comprender, pero no es conveniente para grandes volúmenes de información.
+
+## 5. Solución optimizada con Set
+
+Se utiliza un `Set` para almacenar las claves compuestas que ya fueron procesadas.
+
+La clave se construye con el formato:
+
+`tarjeta|estacion|hora`
+
+Ejemplo:
+
+`T-101|50|07:02`
+
+Para cada validación:
+
+1. Se construye su clave compuesta.
+2. Se consulta si la clave existe en el Set.
+3. Si existe, el registro se agrega al arreglo de duplicados.
+4. Si no existe, se registra la clave en el Set.
+
+Se implementaron las funciones:
+
+- `validacionesDuplicadas(validaciones)`: devuelve las apariciones duplicadas.
+- `montoACorregir(validaciones)`: suma el valor de los registros duplicados.
+
+### Complejidad de la solución optimizada
+
+- Tiempo promedio: O(n).
+- Espacio adicional: O(n).
+
+La mejora se obtiene porque el Set permite consultar y agregar claves en tiempo promedio constante, evitando las comparaciones repetidas de la fuerza bruta.
+
+## 6. Implementación
+
+**Archivo:** `src/retos/duplicados.js`
+
+Se implementó la detección mediante un Set, la construcción de claves compuestas y la suma de los valores duplicados.
+
+También se incluyeron datos de ejemplo, pruebas de casos borde y exportación de las funciones para reutilizarlas desde otros archivos.
+
+## 7. Resultados de las pruebas
+
+| Prueba | Resultado esperado |
+|---|---|
+| Datos del enunciado | 2 duplicados |
+| Monto a corregir | $6.000 |
+| Lista vacía | 0 duplicados |
+| Una validación | 0 duplicados |
+| Misma tarjeta y estación, distinta hora | No duplicado |
+| Misma tarjeta y hora, distinta estación | No duplicado |
+| Tres apariciones de una clave | 2 duplicados |
+
+## 8. Simulacro de entrevista
+
+Se organizaron tres rondas para que cada integrante asumiera los roles de entrevistador, candidato y observador.
+
+Cada ronda tuvo una duración de 20 minutos para resolver el ejercicio y 5 minutos para retroalimentación.
+
+### 8.1. Autoevaluación como candidato
+
+La siguiente valoración corresponde a mi autoevaluación del ejercicio. Se utiliza una escala de 1 a 5.
+
+| Criterio | Calificación | Reflexión |
+|---|---:|---|
+| Comprensión | 4/5 | Comprendí que las tres propiedades deben coincidir para identificar un duplicado. |
+| Diseño | 4/5 | Identifiqué la solución por fuerza bruta y optimicé el proceso con un Set. |
+| Corrección | 5/5 | La solución detecta los dos registros duplicados y calcula $6.000. |
+| Complejidad | 4/5 | Justifiqué el tiempo O(n) promedio y el espacio O(n). |
+| Comunicación | 4/5 | Expliqué el recorrido y las decisiones de diseño de manera ordenada. |
+
+**Fortaleza identificada:** selección adecuada de una estructura de datos para optimizar la detección de duplicados.
+
+**Oportunidad de mejora:** practicar la explicación de las restricciones y de los casos borde antes de comenzar a escribir código.
+
+### 8.2. Evaluación recibida como candidato
+
+**Esta sección debe completarse con la retroalimentación real del observador.** No se deben inventar calificaciones ni comentarios.
+
+| Criterio | Calificación recibida (1-5) | Comentario del observador |
+|---|---:|---|
+| Comprensión | Pendiente | Pendiente de retroalimentación |
+| Diseño | Pendiente | Pendiente de retroalimentación |
+| Corrección | Pendiente | Pendiente de retroalimentación |
+| Complejidad | Pendiente | Pendiente de retroalimentación |
+| Comunicación | Pendiente | Pendiente de retroalimentación |
+
+**Fortaleza destacada por el observador:** Pendiente de completar.
+
+**Oportunidad de mejora indicada por el observador:** Pendiente de completar.
+
+### 8.3. Participación de los integrantes
+
+| Ronda | Entrevistador | Candidato | Observador |
+|---|---|---|---|
+| 1 | Integrante A | Integrante B | Integrante C |
+| 2 | Integrante B | Integrante C | Integrante A |
+| 3 | Integrante C | Integrante A | Integrante B |
+
+Cada integrante debe haber participado como candidato al menos una vez.
+
+## 9. Conclusiones
+
+El ejercicio permitió practicar la comunicación del razonamiento técnico antes y durante la implementación.
+
+Se comprobó que la fuerza bruta resuelve el problema, pero presenta un costo temporal O(n²). La utilización de un Set y una clave compuesta permite mejorar el tiempo promedio a O(n), utilizando espacio adicional O(n).
+
+La solución cumple con la detección de los dos registros duplicados del ejemplo y calcula correctamente un monto a corregir de $6.000.
+
+## 10. Conexión con el siguiente reto
+
+En el MiniReto 10 se realizará una segunda entrevista técnica, esta vez con un problema de nivel intermedio, aplicando el mismo protocolo de comprensión, diseño, implementación, análisis y comunicación.
+
+
