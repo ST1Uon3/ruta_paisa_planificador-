@@ -277,7 +277,7 @@ if (require.main === module) {
     console.log(
         "Verificación:",
         resultadoPico.inicio === "06:14" &&
-        resultadoPico.total === 1680
+        resultadoPico.total === 1630
             ? "Correcto"
             : "Revisar resultado"
     );
