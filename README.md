@@ -297,6 +297,98 @@ Esta versión incorpora consultas de mínimo, máximo y rango, un reporte de con
 
 En el siguiente MiniReto se implementará un grafo para representar las conexiones entre estaciones y las relaciones entre diferentes líneas de transporte.
 
+## Planificador de viajes — v0.2
+
+Ruta Paisa incorpora un planificador de viajes ejecutable desde la terminal. Recibe los códigos de las estaciones de origen y destino, valida su existencia y calcula una ruta con el menor número de conexiones utilizando BFS.
+
+El resultado presenta los nombres y códigos de las estaciones, las líneas utilizadas y los transbordos necesarios.
+
+### Requisitos
+
+- Node.js instalado.
+- Proyecto descargado o clonado.
+- Ejecutar los comandos desde la carpeta raíz del proyecto.
+
+### Ejecución
+
+Consulta básica:
+
+```bash
+node src/planificador.js 10 59
+```
+
+Consultar Santo Domingo a Poblado:
+
+```bash
+node src/planificador.js 29 70
+```
+
+Consultar La Estrella a Floresta:
+
+```bash
+node src/planificador.js 90 58
+```
+
+### Cerrar estaciones
+
+El parámetro `--cerradas` permite excluir estaciones del recorrido.
+
+Cerrar Estadio:
+
+```bash
+node src/planificador.js 29 70 --cerradas 56
+```
+
+Cerrar varias estaciones:
+
+```bash
+node src/planificador.js 10 59 --cerradas 56,40
+```
+
+Si las estaciones cerradas impiden completar el viaje, el programa informa que no existe una ruta disponible.
+
+### Funcionalidades
+
+- Validación de estaciones mediante árbol binario de búsqueda.
+- Representación de la red mediante un grafo no dirigido.
+- Conexiones etiquetadas con las líneas de transporte.
+- Búsqueda de rutas mínimas mediante BFS.
+- Reconstrucción del camino mediante un mapa de padres.
+- Detección y presentación de transbordos.
+- Simulación de cierres de estaciones.
+- Mensajes claros para códigos inexistentes y destinos inalcanzables.
+
+### Estructuras de datos utilizadas
+
+| Estructura | Función |
+|---|---|
+| Árbol general | Organización jerárquica de la red |
+| Árbol binario de búsqueda | Índice y validación de estaciones |
+| Grafo | Conexiones y líneas de transporte |
+| Cola | Recorrido BFS |
+| Pila | Recorrido DFS iterativo |
+| Set | Control de estaciones visitadas y cerradas |
+| Map | Padres de BFS y etiquetas de conexiones |
+
+### Archivos principales
+
+```text
+src/
+├── NodoArbol.js
+├── red_arbol.js
+├── ArbolBusqueda.js
+├── Grafo.js
+├── red.js
+└── planificador.js
+```
+
+### Versión
+
+**v0.2 — Planificador de viajes Ruta Paisa**
+
+Esta versión integra el índice de estaciones y el grafo de transporte para ofrecer consultas de rutas desde la terminal, incluyendo líneas, transbordos y estaciones cerradas.
+
+
 ---
 
 Proyecto académico — Algoritmia 2  
