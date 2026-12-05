@@ -1,298 +1,204 @@
-// MiniReto 11: modo de diagnóstico de mantenimiento.
-if (process.argv.includes("--mantenimiento")) {
-    require("./mantenimiento")();
-    process.exit(0);
-}
-
-const Grafo = require("./Grafo");
 const {
-    ArbolBusqueda,
-    estaciones
-} = require("./ArbolBusqueda");
+    consultarRuta,
+    listarEstaciones,
+    consultarRango,
+    analizarEstacionesCriticas,
+    validarMantenimiento,
+    mostrarCodigo
+} = require("./dominio/planificador");
 
-// =====================================================
-// 1. NORMALIZACIÓN DEL ÍNDICE DE ESTACIONES
-// =====================================================
-
-// El índice puede exportar estaciones como pares [codigo, nombre]
-// o como objetos. Esta función unifica ambas representaciones.
-function normalizarEstacion(registro) {
-    if (Array.isArray(registro)) {
-        return {
-            codigo: registro[0],
-            nombre: registro[1]
-        };
-    }
-
-    return {
-        codigo: registro.codigo,
-        nombre: registro.estacion ?? registro.nombre
-    };
+function mostrarAyuda() {
+    console.log("========================================");
+    console.log("       RUTA PAISA v1.0");
+    console.log("========================================");
+    console.log("\nFUNCIONALIDADES:");
+    console.log("1. Consultar ruta: node src/planificador.js 10 59");
+    console.log("2. Consultar ruta con cierres: node src/planificador.js 29 70 --cerradas 56");
+    console.log("3. Listar estaciones: node src/planificador.js --listar");
+    console.log("4. Consultar rango: node src/planificador.js --rango 10 30");
+    console.log("5. Estaciones críticas: node src/planificador.js --criticas");
+    console.log("6. Mantenimiento: node src/planificador.js --mantenimiento");
 }
 
-const registros = estaciones.map(normalizarEstacion);
+function ejecutarRuta(argumentos) {
+    const posicionCierres = argumentos.indexOf("--cerradas");
 
-// Crear el árbol binario de búsqueda.
-const indice = new ArbolBusqueda();
+    const argumentosRuta = posicionCierres === -1
+        ? argumentos
+        : argumentos.slice(0, posicionCierres);
 
-for (const estacion of registros) {
-    indice.insertar(estacion.codigo, estacion.nombre);
-}
-
-// =====================================================
-// 2. CONSTRUCCIÓN DE LA RED
-// =====================================================
-
-const red = new Grafo();
-
-const nombresEstaciones = new Map(
-    registros.map(({ codigo, nombre }) => [codigo, nombre])
-);
-
-const lineas = {
-    A: [10, 20, 30, 35, 40, 45, 50, 60, 65, 70, 80, 90],
-    B: [50, 52, 54, 56, 58, 59],
-    K: [30, 25, 27, 29],
-    T: [40, 56, 65]
-};
-
-// Registrar los vértices.
-for (const codigo of nombresEstaciones.keys()) {
-    red.agregarEstacion(codigo);
-}
-
-// Registrar conexiones y sus líneas.
-for (const [nombreLinea, estacionesLinea] of Object.entries(lineas)) {
-    for (let i = 0; i < estacionesLinea.length - 1; i++) {
-        const origen = estacionesLinea[i];
-        const destino = estacionesLinea[i + 1];
-
-        red.conectar(origen, destino, nombreLinea);
-    }
-}
-
-// =====================================================
-// 3. FUNCIONES DE PRESENTACIÓN
-// =====================================================
-
-function nombreEstacion(codigo) {
-    return nombresEstaciones.get(codigo) ?? `Estación ${codigo}`;
-}
-
-function mostrarCodigo(codigo) {
-    return `${nombreEstacion(codigo)} (${codigo})`;
-}
-
-function mostrarRuta(ruta) {
-    return ruta.map(mostrarCodigo).join(" → ");
-}
-
-// Selecciona una línea por tramo procurando conservar la línea
-// anterior cuando una conexión pertenece a varias líneas.
-function asignarLineas(ruta) {
-    const tramos = [];
-    let lineaActual = null;
-
-    for (let i = 0; i < ruta.length - 1; i++) {
-        const origen = ruta[i];
-        const destino = ruta[i + 1];
-
-        const lineasDisponibles = red.obtenerLineas(origen, destino);
-
-        if (lineasDisponibles.length === 0) {
-            throw new Error(
-                `La conexión ${origen}-${destino} no tiene una línea registrada.`
-            );
-        }
-
-        const lineaElegida = lineaActual &&
-            lineasDisponibles.includes(lineaActual)
-            ? lineaActual
-            : lineasDisponibles[0];
-
-        tramos.push({
-            origen,
-            destino,
-            linea: lineaElegida
-        });
-
-        lineaActual = lineaElegida;
-    }
-
-    return tramos;
-}
-
-function mostrarTransbordos(tramos) {
-    const transbordos = [];
-
-    for (let i = 1; i < tramos.length; i++) {
-        const lineaAnterior = tramos[i - 1].linea;
-        const lineaNueva = tramos[i].linea;
-
-        if (lineaAnterior !== lineaNueva) {
-            transbordos.push({
-                estacion: tramos[i].origen,
-                desde: lineaAnterior,
-                hacia: lineaNueva
-            });
-        }
-    }
-
-    if (transbordos.length === 0) {
-        console.log("Transbordos: ninguno.");
+    if (
+        argumentosRuta.length !== 2 ||
+        !argumentosRuta.every(valor => /^\d+$/.test(valor))
+    ) {
+        console.log("Uso: node src/planificador.js <origen> <destino>");
+        process.exitCode = 1;
         return;
     }
 
-    console.log(`Transbordos: ${transbordos.length}`);
+    const origen = Number(argumentosRuta[0]);
+    const destino = Number(argumentosRuta[1]);
+    const cerradas = new Set();
 
-    for (const transbordo of transbordos) {
-        console.log(
-            `  - En ${mostrarCodigo(transbordo.estacion)}: ` +
-            `línea ${transbordo.desde} → línea ${transbordo.hacia}`
-        );
-    }
-}
+    if (posicionCierres !== -1) {
+        const valores = argumentos.slice(posicionCierres + 1);
 
-// =====================================================
-// 4. ARGUMENTOS DE LA TERMINAL
-// =====================================================
-
-const argumentos = process.argv.slice(2);
-const posicionCierres = argumentos.indexOf("--cerradas");
-
-const argumentosRuta = posicionCierres === -1
-    ? argumentos
-    : argumentos.slice(0, posicionCierres);
-
-const origenTexto = argumentosRuta[0];
-const destinoTexto = argumentosRuta[1];
-
-if (
-    argumentosRuta.length !== 2 ||
-    origenTexto === undefined ||
-    destinoTexto === undefined ||
-    !/^\d+$/.test(origenTexto) ||
-    !/^\d+$/.test(destinoTexto)
-) {
-    console.log("Uso:");
-    console.log("  node src/planificador.js <origen> <destino>");
-    console.log("  node src/planificador.js <origen> <destino> --cerradas <codigo...>");
-    console.log("");
-    console.log("Ejemplos:");
-    console.log("  node src/planificador.js 10 59");
-    console.log("  node src/planificador.js 29 70 --cerradas 56");
-    process.exitCode = 1;
-} else {
-    const origen = Number(origenTexto);
-    const destino = Number(destinoTexto);
-
-    // =================================================
-    // 5. VALIDACIÓN CON EL ÁRBOL BINARIO DE BÚSQUEDA
-    // =================================================
-
-    const resultadoOrigen = indice.buscar(origen);
-    const resultadoDestino = indice.buscar(destino);
-
-    if (resultadoOrigen === null) {
-        console.log(`Error: no existe una estación con el código ${origen}.`);
-        process.exitCode = 1;
-    } else if (resultadoDestino === null) {
-        console.log(`Error: no existe una estación con el código ${destino}.`);
-        process.exitCode = 1;
-    } else {
-        // =================================================
-        // 6. PROCESAMIENTO DE ESTACIONES CERRADAS
-        // =================================================
-
-        const codigosCerrados = [];
-
-        if (posicionCierres !== -1) {
-            const argumentosCierre = argumentos.slice(posicionCierres + 1);
-
-            for (const argumento of argumentosCierre) {
-                if (argumento.startsWith("--")) {
-                    continue;
+        for (const valor of valores) {
+            for (const codigoTexto of valor.split(",")) {
+                if (!/^\d+$/.test(codigoTexto)) {
+                    console.log(`Código de cierre inválido: ${codigoTexto}`);
+                    process.exitCode = 1;
+                    return;
                 }
 
-                for (const valor of argumento.split(",")) {
-                    if (/^\d+$/.test(valor)) {
-                        codigosCerrados.push(Number(valor));
-                    } else if (valor !== "") {
-                        console.log(
-                            `Aviso: se ignoró el código de cierre inválido "${valor}".`
-                        );
-                    }
+                const codigo = Number(codigoTexto);
+
+                if (!consultarRuta(codigo, codigo).disponible) {
+                    console.log(`No existe la estación ${codigo}.`);
+                    process.exitCode = 1;
+                    return;
                 }
-            }
-        }
 
-        const cerradas = new Set();
-
-        for (const codigo of codigosCerrados) {
-            if (indice.buscar(codigo) === null) {
-                console.log(
-                    `Aviso: no se puede cerrar el código ${codigo}; ` +
-                    "no pertenece al índice de estaciones."
-                );
-            } else {
                 cerradas.add(codigo);
             }
         }
-
-        // =================================================
-        // 7. CÁLCULO Y PRESENTACIÓN DEL VIAJE
-        // =================================================
-
-        console.log("\n========================================");
-        console.log("       PLANIFICADOR RUTA PAISA v0.2");
-        console.log("========================================");
-
-        console.log(`Origen:  ${mostrarCodigo(origen)}`);
-        console.log(`Destino: ${mostrarCodigo(destino)}`);
-
-        if (cerradas.size > 0) {
-            console.log(
-                "Estaciones cerradas: " +
-                [...cerradas].map(mostrarCodigo).join(", ")
-            );
-        }
-
-        if (cerradas.has(origen) || cerradas.has(destino)) {
-            console.log("\nNo es posible realizar el viaje.");
-            console.log("El origen o el destino está cerrado.");
-        } else {
-            const ruta = red.rutaMasCorta(origen, destino, cerradas);
-
-            if (ruta === null) {
-                console.log("\nNo existe una ruta disponible entre estas estaciones.");
-                console.log("Las conexiones disponibles no permiten completar el viaje.");
-            } else {
-                console.log("\nRuta recomendada:");
-                console.log(mostrarRuta(ruta));
-
-                console.log(
-                    `\nTotal de paradas: ${ruta.length - 1}`
-                );
-
-                if (ruta.length === 1) {
-                    console.log("No necesitas desplazarte: ya estás en tu destino.");
-                } else {
-                    const tramos = asignarLineas(ruta);
-
-                    console.log("\nLíneas por tramo:");
-
-                    for (const tramo of tramos) {
-                        console.log(
-                            `  ${nombreEstacion(tramo.origen)} → ` +
-                            `${nombreEstacion(tramo.destino)}: ` +
-                            `línea ${tramo.linea}`
-                        );
-                    }
-
-                    console.log("");
-                    mostrarTransbordos(tramos);
-                }
-            }
-        }
     }
+
+    const resultado = consultarRuta(origen, destino, cerradas);
+
+    console.log("\n=== CONSULTA DE RUTA ===");
+    console.log(`Origen: ${mostrarCodigo(origen)}`);
+    console.log(`Destino: ${mostrarCodigo(destino)}`);
+
+    if (!resultado.disponible) {
+        console.log(`No se pudo completar el viaje: ${resultado.motivo}`);
+        return;
+    }
+
+    console.log("\nRuta recomendada:");
+    console.log(resultado.ruta.map(mostrarCodigo).join(" -> "));
+    console.log(`Total de conexiones: ${resultado.paradas}`);
+
+    console.log("\nLíneas por tramo:");
+
+    resultado.tramos.forEach(tramo => {
+        console.log(
+            `${mostrarCodigo(tramo.origen)} -> ` +
+            `${mostrarCodigo(tramo.destino)}: línea ${tramo.linea}`
+        );
+    });
+
+    console.log(`\nTransbordos: ${resultado.transbordos.length}`);
+
+    resultado.transbordos.forEach(transbordo => {
+        console.log(
+            `${mostrarCodigo(transbordo.estacion)}: ` +
+            `${transbordo.desde} -> ${transbordo.hacia}`
+        );
+    });
+}
+
+function ejecutarListado() {
+    console.log("\n=== ESTACIONES ORDENADAS ===");
+
+    listarEstaciones().forEach(({ codigo, estacion }) => {
+        console.log(`${codigo} - ${estacion}`);
+    });
+}
+
+function ejecutarRango(argumentos) {
+    if (
+        argumentos.length !== 3 ||
+        !/^\d+$/.test(argumentos[1]) ||
+        !/^\d+$/.test(argumentos[2])
+    ) {
+        console.log("Uso: node src/planificador.js --rango <desde> <hasta>");
+        process.exitCode = 1;
+        return;
+    }
+
+    const resultados = consultarRango(
+        Number(argumentos[1]),
+        Number(argumentos[2])
+    );
+
+    console.log("\n=== RESULTADOS DEL RANGO ===");
+
+    if (resultados.length === 0) {
+        console.log("No se encontraron estaciones.");
+        return;
+    }
+
+    resultados.forEach(({ codigo, estacion }) => {
+        console.log(`${codigo} - ${estacion}`);
+    });
+}
+
+function ejecutarCriticas() {
+    console.log("\n=== ESTACIONES CRÍTICAS ===");
+
+    const criticas = analizarEstacionesCriticas();
+
+    criticas.forEach(estacion => {
+        console.log(
+            `${estacion.codigo} - ${estacion.estacion}: ` +
+            `${estacion.componentes} componentes`
+        );
+    });
+
+    console.log(`Total: ${criticas.length}`);
+}
+
+function ejecutarMantenimiento() {
+    console.log("\n=== VALIDACIÓN DEL MANTENIMIENTO ===");
+
+    const resultado = validarMantenimiento();
+
+    console.log("\nPlan original:");
+
+    if (resultado.diagnosticoOriginal.hayCiclo) {
+        console.log(resultado.diagnosticoOriginal.ciclo.join(" -> "));
+    }
+
+    console.log("\nPlan corregido:");
+
+    if (resultado.diagnosticoCorregido.hayCiclo) {
+        console.log("FALLA: el plan corregido contiene ciclos.");
+        process.exitCode = 1;
+        return;
+    }
+
+    resultado.orden.forEach((tarea, indice) => {
+        console.log(`${indice + 1}. ${tarea}`);
+    });
+
+    console.log(
+        resultado.ordenValido ? "\nVerificación: OK" : "\nVerificación: FALLA"
+    );
+
+    if (!resultado.ordenValido) {
+        process.exitCode = 1;
+    }
+}
+
+function main() {
+    const argumentos = process.argv.slice(2);
+
+    if (argumentos.length === 0) {
+        mostrarAyuda();
+    } else if (argumentos[0] === "--listar") {
+        ejecutarListado();
+    } else if (argumentos[0] === "--rango") {
+        ejecutarRango(argumentos);
+    } else if (argumentos[0] === "--criticas") {
+        ejecutarCriticas();
+    } else if (argumentos[0] === "--mantenimiento") {
+        ejecutarMantenimiento();
+    } else {
+        ejecutarRuta(argumentos);
+    }
+}
+
+if (require.main === module) {
+    main();
 }
