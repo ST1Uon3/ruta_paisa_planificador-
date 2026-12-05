@@ -1770,4 +1770,200 @@ La solución cumple con la detección de los dos registros duplicados del ejempl
 
 En el MiniReto 10 se realizará una segunda entrevista técnica, esta vez con un problema de nivel intermedio, aplicando el mismo protocolo de comprensión, diseño, implementación, análisis y comunicación.
 
+ 
+# DÍA 3 — MINIRETO 10: SEGUNDA ENTREVISTA TÉCNICA
+
+## 1. Objetivo
+
+Resolver un problema de nivel intermedio mediante dos técnicas algorítmicas:
+
+- Ventana deslizante para encontrar el periodo consecutivo de mayor demanda.
+- Conteo de frecuencias con Map para identificar las estaciones más utilizadas.
+
+El ejercicio también busca fortalecer la comunicación del razonamiento durante una entrevista técnica.
+
+## 2. Comprensión del problema
+
+El área de operaciones necesita conocer:
+
+1. Los cinco minutos consecutivos con mayor número de validaciones.
+2. Las tres estaciones más utilizadas a partir de un registro de 50.000 validaciones.
+
+### Datos de demanda
+
+Se recibieron 20 valores correspondientes al periodo entre las 6:00 y las 6:19.
+
+### Resultado de la ventana deslizante
+
+La ventana de mayor demanda comienza a las 6:14 y comprende:
+
+| Minuto | Validaciones |
+|---|---:|
+| 6:14 | 290 |
+| 6:15 | 320 |
+| 6:16 | 350 |
+| 6:17 | 360 |
+| 6:18 | 310 |
+| **Total** | **1.630** |
+
+## 3. Primera solución: ventana deslizante
+
+Se implementó la función:
+
+`horaPico(porMinuto, k)`
+
+Esta función calcula inicialmente la suma de los primeros `k` elementos. Luego desplaza la ventana restando el elemento que sale y sumando el elemento que entra.
+
+No se recalculan todas las sumas desde cero.
+
+### Complejidad
+
+- Tiempo: O(n).
+- Espacio auxiliar: O(1).
+
+La solución procesa cada posición una sola vez y conserva únicamente variables para la suma actual, la suma máxima y el índice de inicio.
+
+## 4. Segunda solución: conteo de frecuencias
+
+Se implementó la función:
+
+`estacionesMasUsadas(validaciones, k)`
+
+Se utiliza un Map donde:
+
+- La clave representa el código de una estación.
+- El valor representa la cantidad de validaciones registradas en esa estación.
+
+Después se convierten las entradas del Map en un arreglo, se ordenan de mayor a menor frecuencia y se devuelven las primeras `k` estaciones.
+
+### Complejidad
+
+Sea `n` el número de validaciones y `u` el número de estaciones diferentes:
+
+- Conteo: O(n) promedio.
+- Ordenamiento: O(u log u).
+- Espacio: O(u).
+- Complejidad total: O(n + u log u).
+
+## 5. Alternativa de optimización: Min-Heap
+
+Si únicamente se necesitan las tres estaciones más utilizadas, no es necesario ordenar todas las estaciones.
+
+Una alternativa es mantener un Min-Heap de tamaño `k`:
+
+1. Se insertan las primeras `k` estaciones.
+2. Se compara cada frecuencia nueva con la menor frecuencia del heap.
+3. Si es mayor, se reemplaza la menor.
+4. Se ordenan únicamente los resultados finales.
+
+Complejidad:
+
+`O(n + u log k + k log k)`
+
+Esta alternativa resulta conveniente cuando hay muchas estaciones diferentes y se necesita una cantidad pequeña de resultados.
+
+## 6. Implementación
+
+**Archivo:** `src/retos/demanda.js`
+
+Se implementaron:
+
+- `horaPico(porMinuto, k)`.
+- `estacionesMasUsadas(validaciones, k)`.
+- `generarValidaciones(cantidad)`.
+- Un generador pseudoaleatorio reproducible con semilla fija.
+- Un conjunto de 20 códigos de estaciones de Ruta Paisa.
+- Pruebas para verificar los resultados y los casos borde.
+
+Se generaron 50.000 registros de prueba distribuidos entre las estaciones de la red.
+
+## 7. Resultados de las pruebas
+
+| Prueba | Resultado esperado |
+|---|---|
+| Ventana de cinco minutos | Inicio 6:14 |
+| Suma de la ventana | 1.630 |
+| Top de estaciones | Tres resultados |
+| Registros generados | 50.000 |
+| Suma de todas las frecuencias | 50.000 |
+| Ventana de tamaño 1 | Mayor valor individual |
+| Ventana del arreglo completo | Suma de todos los elementos |
+| Tamaño de ventana inválido | Error controlado |
+
+## 8. Simulacro de segunda entrevista
+
+Se realizaron tres rondas con rotación de los roles de entrevistador, candidato y observador.
+
+Cada ronda tuvo 20 minutos de resolución y 5 minutos de retroalimentación.
+
+### 8.1. Autoevaluación como candidato
+
+Valoración propia en una escala de 1 a 5:
+
+| Criterio | Calificación | Reflexión |
+|---|---:|---|
+| Comprensión | 4/5 | Reconocí las expresiones que sugieren ventana deslizante y conteo de frecuencias. |
+| Diseño | 4/5 | Elegí estructuras adecuadas y expliqué por qué las utilicé. |
+| Corrección | 5/5 | La ventana obtiene 1.630 validaciones y las funciones incluyen pruebas de casos borde. |
+| Complejidad | 4/5 | Diferencié el costo del ordenamiento completo y la alternativa con Min-Heap. |
+| Comunicación | 4/5 | Expliqué los pasos y las decisiones de implementación de manera ordenada. |
+
+**Fortaleza identificada:** selección de técnicas apropiadas para cada problema y explicación de sus complejidades.
+
+**Oportunidad de mejora:** profundizar en la explicación del funcionamiento de un Min-Heap y practicar su implementación.
+
+### 8.2. Evaluación recibida como candidato
+
+Completar con las calificaciones y comentarios reales del observador:
+
+| Criterio | Calificación recibida (1-5) | Comentario |
+|---|---:|---|
+| Comprensión | Pendiente | Pendiente de retroalimentación |
+| Diseño | Pendiente | Pendiente de retroalimentación |
+| Corrección | Pendiente | Pendiente de retroalimentación |
+| Complejidad | Pendiente | Pendiente de retroalimentación |
+| Comunicación | Pendiente | Pendiente de retroalimentación |
+
+**Fortaleza destacada por el observador:** Pendiente de completar.
+
+**Oportunidad de mejora indicada por el observador:** Pendiente de completar.
+
+### 8.3. Registro de pistas utilizadas
+
+| Dato | Registro |
+|---|---|
+| Cantidad de pistas recibidas | Pendiente de registrar |
+| Pista 1 | Pendiente |
+| Pista 2 | Pendiente |
+| Pista 3 | Pendiente |
+| Pista 4 | Pendiente |
+
+Registrar únicamente las pistas que realmente fueron utilizadas durante la entrevista.
+
+### 8.4. Participación de los integrantes
+
+| Ronda | Entrevistador | Candidato | Observador |
+|---|---|---|---|
+| 1 | Integrante A | Integrante B | Integrante C |
+| 2 | Integrante B | Integrante C | Integrante A |
+| 3 | Integrante C | Integrante A | Integrante B |
+
+Cada integrante debe haber participado como candidato al menos una vez.
+
+## 9. Conclusiones
+
+El MiniReto permitió identificar dos patrones frecuentes en problemas de entrevistas técnicas.
+
+La expresión «minutos consecutivos» orientó hacia la técnica de ventana deslizante, que permitió reducir el tiempo de ejecución a O(n).
+
+La expresión «estaciones más utilizadas» indicó la necesidad de contar frecuencias mediante un Map y ordenar los resultados.
+
+También se identificó una alternativa más eficiente para obtener únicamente los primeros resultados mediante un Min-Heap de tamaño limitado.
+
+La comunicación de las decisiones y la justificación de las complejidades son parte fundamental de una solución técnica completa.
+
+## 10. Conexión con el siguiente reto
+
+En el MiniReto 11 se abordará un problema de la red de transporte que requiere modelar dependencias mediante un grafo dirigido.
+
 
