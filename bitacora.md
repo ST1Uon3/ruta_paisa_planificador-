@@ -1421,3 +1421,179 @@ En el MiniReto 8 se integrarán el índice de estaciones y el grafo para constru
 - [x] Simular el cierre de Estadio.
 - [x] Manejar los casos borde.
 - [x] Analizar la complejidad del algoritmo.
+
+# DÍA 2 — MINIRETO 8: INTEGRACIÓN DEL PLANIFICADOR DE VIAJES
+
+## 1. Objetivo
+
+Integrar el árbol binario de búsqueda y el grafo de transporte para construir un planificador que reciba códigos de estaciones desde la terminal, valide su existencia, calcule una ruta mínima y presente la información de forma comprensible para los pasajeros.
+
+El planificador se ejecuta mediante:
+
+`node src/planificador.js <origen> <destino>`
+
+También admite estaciones cerradas:
+
+`node src/planificador.js <origen> <destino> --cerradas <codigo...>`
+
+## 2. Integración de las estructuras
+
+El planificador combina las siguientes funcionalidades:
+
+1. El árbol binario de búsqueda valida los códigos de origen y destino.
+2. El grafo representa las estaciones y sus conexiones.
+3. Las aristas del grafo almacenan las líneas de transporte que utilizan cada conexión.
+4. BFS calcula la ruta con el menor número de conexiones.
+5. El mapa de padres permite reconstruir el recorrido.
+6. El conjunto de estaciones cerradas impide utilizar estaciones fuera de servicio.
+7. El planificador presenta nombres, códigos, líneas y transbordos.
+
+## 3. Etiquetado de las conexiones
+
+Se incorporó `lineasConexion`, un mapa que relaciona cada conexión con las líneas que la utilizan.
+
+Cada conexión se identifica mediante una clave formada por sus códigos ordenados. Esto permite consultar una conexión sin importar el sentido del recorrido.
+
+El método `conectar(origen, destino, linea)` registra la conexión y su línea.
+
+El método `obtenerLineas(origen, destino)` consulta las líneas disponibles para una conexión.
+
+Una conexión puede pertenecer a varias líneas, por lo que se utiliza un conjunto para evitar etiquetas duplicadas.
+
+## 4. Detección de transbordos
+
+Después de obtener la ruta con BFS, se identifica la línea correspondiente a cada tramo.
+
+El planificador procura conservar la línea actual cuando una conexión pertenece a varias líneas. Cuando no es posible continuar en la misma línea, selecciona otra y registra un transbordo en la estación donde ocurre el cambio.
+
+Ejemplo de recorrido:
+
+- Hospital → Estadio: línea T.
+- Estadio → Floresta: línea B.
+
+El cambio de T a B representa un transbordo en Estadio.
+
+## 5. Consultas desde la terminal
+
+### 5.1. Niquía → San Javier
+
+Comando:
+
+`node src/planificador.js 10 59`
+
+Resultado esperado:
+
+- 7 conexiones.
+- Recorrido por Bello, Caribe, Universidad, Hospital, Estadio y Floresta.
+- Uso de las líneas A, T y B.
+
+### 5.2. Santo Domingo → Poblado
+
+Comando:
+
+`node src/planificador.js 29 70`
+
+Resultado esperado:
+
+- 8 conexiones.
+- Uso de las líneas K, A y T.
+
+### 5.3. La Estrella → Floresta
+
+Comando:
+
+`node src/planificador.js 90 58`
+
+Resultado esperado:
+
+- 5 conexiones.
+- Uso de las líneas A y B.
+
+## 6. Manejo de estaciones cerradas
+
+El parámetro `--cerradas` permite indicar estaciones que no pueden utilizarse.
+
+Ejemplo:
+
+`node src/planificador.js 29 70 --cerradas 56`
+
+Al cerrar Estadio, el recorrido entre Santo Domingo y Poblado cambia y requiere 10 conexiones.
+
+Con:
+
+`node src/planificador.js 10 59 --cerradas 56`
+
+el viaje se vuelve imposible porque Floresta y San Javier quedan separadas del componente principal.
+
+También se permite cerrar varias estaciones:
+
+`node src/planificador.js 10 59 --cerradas 56,40`
+
+## 7. Tabla de estructuras de datos
+
+| Estructura | Uso en el planificador | Operación principal | Complejidad |
+|---|---|---|---|
+| Árbol general | Representar jerárquicamente la red, sus líneas, estaciones y servicios | Agregar un hijo | O(1) |
+| Árbol binario de búsqueda | Validar y consultar códigos de estaciones | Buscar una estación | O(log n) promedio; O(n) peor caso |
+| Grafo | Representar estaciones y conexiones de transporte | Consultar vecinos | O(grado del vértice) |
+| Cola | Administrar las estaciones pendientes durante BFS | Encolar y desencolar | O(1) por operación con índice de lectura |
+| Pila | Administrar la exploración iterativa de DFS | Apilar y desapilar | O(1) |
+| Set | Evitar visitas repetidas y registrar estaciones cerradas | Agregar o consultar un elemento | O(1) promedio |
+| Map | Registrar padres en BFS y líneas asociadas a conexiones | Consultar o insertar una clave | O(1) promedio |
+
+### 7.1. Análisis de las complejidades
+
+**Árbol general:** agregar un hijo al arreglo de hijos de un nodo tiene costo amortizado O(1). Recorrer todo el árbol requiere O(n).
+
+**Árbol binario de búsqueda:** una búsqueda visita los nodos de una rama. En un árbol equilibrado tiene costo O(log n); en el peor caso, si está degenerado, O(n).
+
+**Grafo:** consultar los vecinos de una estación requiere recorrer su lista de adyacencia, cuyo tamaño es el grado del vértice. BFS completo tiene costo O(V + E).
+
+**Cola:** se implementa mediante un arreglo y un índice de lectura. Insertar al final y avanzar el índice de lectura tienen costo O(1).
+
+**Pila:** insertar y retirar elementos al final del arreglo tiene costo O(1).
+
+**Set:** las operaciones de inserción y consulta tienen costo O(1) promedio, aunque pueden llegar a O(n) en escenarios extremos de colisiones según la implementación.
+
+**Map:** las operaciones de consulta e inserción tienen costo O(1) promedio; el costo puede degradarse en escenarios extremos de colisiones.
+
+## 8. Validaciones y casos borde
+
+El planificador contempla:
+
+- Código de origen inexistente.
+- Código de destino inexistente.
+- Origen y destino iguales.
+- Estación de origen cerrada.
+- Estación de destino cerrada.
+- Destino inalcanzable.
+- Códigos inválidos en la lista de cierres.
+- Varias estaciones cerradas simultáneamente.
+
+Los errores de validación se presentan mediante mensajes claros, sin intentar ejecutar BFS con códigos inexistentes.
+
+## 9. Conclusiones
+
+Se integraron el índice de estaciones y el grafo para construir una aplicación de consulta desde la terminal.
+
+El árbol binario de búsqueda permite validar los códigos. El grafo almacena las conexiones y sus líneas. BFS encuentra el recorrido con menor número de conexiones y la información de las aristas permite presentar los transbordos.
+
+El parámetro de cierres permite simular interrupciones y calcular alternativas cuando existen.
+
+La solución responde al requerimiento principal de Ruta Paisa: encontrar una ruta con el menor número de paradas y presentarla de manera comprensible.
+
+## 10. Checklist
+
+- [x] Crear el planificador ejecutable desde la terminal.
+- [x] Recibir origen y destino mediante `process.argv`.
+- [x] Validar los códigos con el árbol binario de búsqueda.
+- [x] Calcular rutas mediante BFS.
+- [x] Mostrar nombres y códigos de estaciones.
+- [x] Registrar las líneas en las conexiones del grafo.
+- [x] Detectar cambios de línea y transbordos.
+- [x] Admitir estaciones cerradas.
+- [x] Informar cuando un viaje no es posible.
+- [x] Documentar las estructuras y sus complejidades.
+- [x] Ejecutar y verificar todas las pruebas.
+- [x] Registrar los commits y publicar la versión v0.2.
+
