@@ -1966,4 +1966,199 @@ La comunicación de las decisiones y la justificación de las complejidades son 
 
 En el MiniReto 11 se abordará un problema de la red de transporte que requiere modelar dependencias mediante un grafo dirigido.
 
+# DÍA 4 — MINIRETO 11: DEPENDENCIAS CON GRAFOS DIRIGIDOS
+
+## 1. Objetivo
+
+Modelar las dependencias de las tareas de mantenimiento mediante un grafo dirigido, detectar ciclos utilizando DFS y obtener un orden válido de ejecución mediante ordenamiento topológico.
+
+## 2. Modelado del problema
+
+Cada tarea representa un vértice y cada dependencia representa una arista dirigida.
+
+La dirección de las aristas es:
+
+`Requisito → Tarea que depende de él`
+
+### 2.1. Dependencias originales
+
+- T1 no tiene requisitos.
+- T2 requiere T1.
+- T3 requiere T5.
+- T4 requiere T2 y T3.
+- T5 requiere T4.
+- T6 requiere T4.
+
+### 2.2. Representación del grafo original
+
+```text
+T1 → T2 → T4 → T5 → T3
+          ↑         │
+          └─────────┘
+
+T4 → T6
+```
+
+El ciclo detectado es:
+
+`T3 → T4 → T5 → T3`
+
+Este ciclo impide establecer un orden válido de ejecución.
+
+## 3. Implementación del grafo dirigido
+
+**Archivo:** `src/GrafoDirigido.js`
+
+Se implementó una clase independiente para representar dependencias en un solo sentido.
+
+Estructuras utilizadas:
+
+- Map para almacenar las tareas y sus dependientes.
+- Set para evitar dependencias repetidas.
+- Map de estados para controlar los recorridos DFS.
+- Arreglo para reconstruir el camino y el ciclo.
+
+Métodos implementados:
+
+- `agregarTarea(tarea)`.
+- `agregarDependencia(requisito, tarea)`.
+- `vecinos(tarea)`.
+- `tieneCiclo()`.
+- `ordenDeEjecucion()`.
+- `mostrarDependencias()`.
+
+Se mantuvo separado el grafo dirigido del grafo no dirigido de rutas para no afectar las funcionalidades anteriores del planificador.
+
+## 4. Detección de ciclos mediante DFS
+
+Se utilizaron tres estados:
+
+| Estado | Significado |
+|---|---|
+| 0 | Sin visitar |
+| 1 | En proceso |
+| 2 | Terminada |
+
+Cuando DFS encuentra una tarea que está en estado 1, significa que ha regresado a una tarea que todavía está en el camino actual. Esto confirma la existencia de un ciclo.
+
+El método `tieneCiclo()` devuelve un objeto con:
+
+- `hayCiclo`: indica si existe un ciclo.
+- `ciclo`: contiene la secuencia de tareas que lo forman.
+
+### 4.1. Resultado del plan original
+
+El programa detectó:
+
+`T3 → T4 → T5 → T3`
+
+Esto demuestra que el plan original tiene dependencias circulares.
+
+## 5. Corrección del plan
+
+Se identificó que la tarea T5, instalación de sensores, dependía de T4, prueba de señalización.
+
+Esta dependencia generaba el ciclo porque T4 necesitaba que T3 terminara y T3 necesitaba que T5 terminara.
+
+Se propuso cambiar el requisito de T5:
+
+- Antes: T5 requiere T4.
+- Después: T5 requiere T2.
+
+La propuesta permite instalar los sensores después del cambio de rieles y antes de actualizar el software.
+
+### 5.1. Dependencias corregidas
+
+| Tarea | Requisitos |
+|---|---|
+| T1 | Ninguno |
+| T2 | T1 |
+| T5 | T2 |
+| T3 | T5 |
+| T4 | T2, T3 |
+| T6 | T4 |
+
+### 5.2. Representación del grafo corregido
+
+```text
+T1 → T2 → T5 → T3 → T4 → T6
+       └────────────→ T4
+```
+
+El plan corregido no contiene ciclos.
+
+## 6. Ordenamiento topológico
+
+Se implementó `ordenDeEjecucion()` utilizando el orden de finalización de DFS.
+
+Primero se comprueba que el grafo no tenga ciclos. Después se realiza el recorrido y se invierte el orden de finalización para obtener una secuencia válida.
+
+### 6.1. Orden obtenido
+
+1. T1 — Cerrar el tramo Caribe–Universidad.
+2. T2 — Cambiar rieles del tramo.
+3. T5 — Instalar sensores nuevos.
+4. T3 — Actualizar el software de señalización.
+5. T4 — Probar la señalización.
+6. T6 — Reabrir el tramo.
+
+El orden respeta todas las dependencias.
+
+## 7. Integración con el planificador
+
+**Archivos:**
+
+- `src/GrafoDirigido.js`
+- `src/mantenimiento.js`
+- `src/planificador.js`
+
+Se agregó el modo de ejecución:
+
+`node src/planificador.js --mantenimiento`
+
+Este comando analiza el plan original, muestra el ciclo encontrado, presenta la propuesta corregida y obtiene el orden de ejecución.
+
+Se conservó el funcionamiento anterior del planificador de rutas, incluyendo BFS, validación de estaciones y cierres.
+
+## 8. Pruebas
+
+| Prueba | Resultado esperado |
+|---|---|
+| Ejecutar el plan original | Detectar ciclo |
+| Identificar ciclo | T3 → T4 → T5 → T3 |
+| Ejecutar plan corregido | Sin ciclos |
+| Obtener orden topológico | Las seis tareas aparecen una vez |
+| Verificar dependencias | Todas se respetan |
+| Ejecutar modo mantenimiento | Diagnóstico completo |
+| Ejecutar planificador de rutas | Funcionalidad anterior conservada |
+| Ejecutar rutas con cierres | Funcionalidad anterior conservada |
+
+## 9. Complejidad algorítmica
+
+Sea V el número de tareas y E el número de dependencias.
+
+| Operación | Complejidad |
+|---|---|
+| Construcción del grafo | O(V + E) |
+| Detección de ciclos | O(V + E) |
+| Ordenamiento topológico | O(V + E) |
+| Verificación del orden | O(V + E) |
+
+La complejidad temporal de los recorridos principales es O(V + E).
+
+El espacio utilizado es O(V + E), considerando el grafo, los estados de DFS, el camino y el resultado.
+
+## 10. Conclusiones
+
+El ejercicio permitió comprender cómo los grafos dirigidos representan relaciones de precedencia y cómo una dependencia circular puede impedir la ejecución de un proyecto.
+
+La detección de ciclos mediante DFS permite identificar el problema y mostrar las tareas involucradas.
+
+El ordenamiento topológico permite generar una secuencia válida siempre que el grafo no contenga ciclos.
+
+También se reforzó la importancia de separar las estructuras de datos según su propósito: el grafo no dirigido representa conexiones de transporte, mientras que el grafo dirigido representa dependencias entre tareas.
+
+## 11. Conexión con el siguiente reto
+
+En el MiniReto 12 se integrarán las funcionalidades desarrolladas durante el proyecto en la versión final del planificador Ruta Paisa y se preparará la sustentación técnica de las decisiones tomadas.
 
