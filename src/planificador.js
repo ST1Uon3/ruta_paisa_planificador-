@@ -1,3 +1,9 @@
+// MiniReto 11: modo de diagnóstico de mantenimiento.
+if (process.argv.includes("--mantenimiento")) {
+    require("./mantenimiento")();
+    process.exit(0);
+}
+
 const Grafo = require("./Grafo");
 const {
     ArbolBusqueda,
